@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Potager">
+<title>Potager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--felt:light-dark(#1f7047,#123f2a);--felt2:light-dark(#145232,#0a2619);--ink:#f4f8f2;--card:#fffdf7;--red:#c41f2b;--blk:#18181a;--gold:#f2c14e;--line:rgba(255,255,255,.28);--sow:#6fb8e8;--plant:#9fd67a;--harv:#f2a65a}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--felt2)}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse 120% 80% at 50% 20%,var(--felt),var(--felt2));color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left))}
+.wrap{max-width:1200px;margin:0 auto;padding-bottom:32px}
+button,a.btn{font:600 15px/1 Inter,system-ui,sans-serif;color:var(--ink);background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;-webkit-user-select:none;user-select:none}
+button:active,a.btn:active{background:rgba(0,0,0,.4)}
+button:focus-visible,a.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.main{background:var(--gold);color:var(--blk);border-color:var(--gold)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 0 10px}
+h1{font:700 30px/1.05 'Libre Baskerville',Georgia,serif;margin:0;letter-spacing:-.01em;margin-right:auto}
+h1 small{display:block;font:400 13px/1.4 Inter,sans-serif;opacity:.75;margin-top:4px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.month{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 4px}
+.month h2{font:700 clamp(28px,5vw,40px)/1.1 'Libre Baskerville',Georgia,serif;margin:0;min-width:7.5em;text-align:center}
+.month button{width:48px;padding:0;font-size:20px}
+.note{text-align:center;font-size:13px;opacity:.75;margin:0 0 6px}
+.today{text-align:center;min-height:28px;margin-bottom:10px}
+.today button{min-height:32px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.box{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.box h3{font:700 19px/1.2 'Libre Baskerville',Georgia,serif;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.box h3 .dot{width:12px;height:12px;border-radius:4px;flex:none}
+.box p{margin:0 0 10px}
+.box ul{margin:0;padding-left:20px}
+.box li{margin:4px 0}
+.ctx{grid-column:1/-1;font-size:17px}
+.ctx p:last-child{margin-bottom:0}
+.sub{font:600 12px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.07em;opacity:.7;margin:10px 0 8px}
+.sub:first-of-type{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 12px 6px 8px;border-radius:999px;background:var(--card);color:var(--blk);font:600 14px/1 Inter,sans-serif;cursor:pointer;-webkit-user-select:none;user-select:none}
+.chip:active{transform:scale(.96)}
+.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.chip span{font-size:18px}
+.none{opacity:.6;font-style:italic;font-size:14px}
+.mot{font-family:'Libre Baskerville',Georgia,serif}
+.mot b{color:var(--gold)}
+.quizbox{grid-column:1/-1;text-align:center}
+.quizbox p{opacity:.85}
+.q{max-width:640px;margin:0 auto;text-align:left}
+.q .n{font-size:13px;opacity:.7;margin-bottom:4px}
+.q h4{font:700 20px/1.35 'Libre Baskerville',Georgia,serif;margin:0 0 14px}
+.opts{display:grid;gap:8px}
+.opt{all:unset;box-sizing:border-box;min-height:48px;padding:10px 14px;border-radius:12px;background:var(--card);color:var(--blk);font:600 16px/1.3 Inter,sans-serif;cursor:pointer;display:flex;align-items:center;gap:10px}
+.opt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.opt.good{background:#a8e6b4}
+.opt.bad{background:#f3b3b7}
+.opt[disabled]{cursor:default}
+.expl{margin:14px 0 10px;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.25);font-size:15px}
+.expl b{color:var(--gold)}
+.qnav{text-align:center;margin-top:12px}
+dialog{border:1px solid var(--line);border-radius:18px;background:#123f2a;color:var(--ink);padding:22px 24px;width:min(560px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{font:700 26px/1.1 'Libre Baskerville',Georgia,serif;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+dialog .fam{opacity:.75;font-size:14px;margin:0 0 14px}
+.cal{display:grid;grid-template-columns:86px repeat(12,1fr);gap:3px;font-size:12px;margin:0 0 14px}
+.cal div{height:24px;display:grid;place-items:center;border-radius:4px}
+.cal .h{opacity:.7;font-weight:600}
+.cal .h.cur{color:var(--gold);opacity:1}
+.cal .l{place-items:center start;font-weight:600}
+.cal .c{background:rgba(255,255,255,.08)}
+.cal .c.on{background:var(--k)}
+.cal .c.cur{box-shadow:inset 0 0 0 2px var(--gold)}
+dialog .tip{background:rgba(0,0,0,.25);border-radius:12px;padding:12px 14px;margin:0 0 16px}
+dialog .close{float:right}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Potager<small>Le jardin au fil des mois</small></h1>
+  <div class="ctl"><a class="btn" href="index.html">Menu</a></div>
+</header>
+<div class="month">
+  <button id="prev" aria-label="Mois précédent">‹</button>
+  <h2 id="mname" aria-live="polite"></h2>
+  <button id="nextm" aria-label="Mois suivant">›</button>
+</div>
+<p class="note">Calendrier pour la moitié nord de la France. Dans le Sud, avancez de deux à trois semaines ; en montagne, retardez d'autant.</p>
+<div class="today" id="today"></div>
+<div class="grid">
+  <div class="box ctx" id="ctx"></div>
+  <div class="box"><h3>À faire ce mois-ci</h3><ul id="todo"></ul></div>
+  <div class="box"><h3><span class="dot" style="background:var(--sow)"></span>À semer</h3><div id="sow"></div></div>
+  <div class="box"><h3><span class="dot" style="background:var(--plant)"></span>À planter</h3><div id="plant"></div></div>
+  <div class="box"><h3><span class="dot" style="background:var(--harv)"></span>À récolter</h3><div id="harv"></div></div>
+  <div class="box"><h3>Le mot du jardinier</h3><p class="mot" id="mot"></p></div>
+  <div class="box quizbox" id="quiz"></div>
+</div>
+</div>
+<dialog id="fiche" aria-labelledby="fname"><button class="close" id="fclose" aria-label="Fermer">✕</button><h2 id="fname"></h2><p class="fam" id="ffam"></p><div class="cal" id="fcal"></div><div class="tip" id="ftip"></div></dialog>
+<script>
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+// month lists accept ranges "3-5" and wrap-arounds "10-3"
+function months(spec){const s=new Set();if(!spec)return s;spec.split(',').forEach(p=>{let [a,b]=p.split('-').map(Number);if(!b)b=a;for(let m=a;;m=m%12+1){s.add(m);if(m===b)break}});return s}
+// nom · emoji · famille · semis sous abri · semis en pleine terre · plantation · récolte · conseil
+const VEG=`Tomate|🍅|Solanacées|3-4||5-6|7-10|Tuteurez chaque pied et supprimez les gourmands, ces pousses qui naissent à l'aisselle des feuilles. Arrosez au pied, jamais sur les feuilles, pour éviter le mildiou.
+Courgette|🥒|Cucurbitacées|4|5-6|5-6|7-10|Un ou deux pieds suffisent pour une famille ! Cueillez les courgettes jeunes, à 15 ou 20 cm : la plante en produit alors davantage.
+Carotte|🥕|Apiacées||3-7||6-11|Elle aime une terre légère, sans cailloux ni fumier frais, sinon ses racines fourchent. Éclaircissez les rangs pour laisser environ 5 cm entre deux carottes.
+Radis|🔴|Brassicacées||3-9||4-10|Le légume le plus rapide : il lève en quelques jours et se récolte trois à quatre semaines après le semis. Idéal pour débuter, et pour les enfants.
+Laitue|🥬|Astéracées|2-3|3-8|3-9|5-10|Semez un peu tous les quinze jours pour récolter sans interruption. Par fortes chaleurs, elle « monte en graines » et devient amère : arrosez et ombrez.
+Pomme de terre|🥔|Solanacées|||3-5|6-9|Plantez les tubercules germés vers 10 cm de profondeur, puis buttez les pieds quand ils atteignent 20 cm. Ne la cultivez pas là où il y avait des tomates l'année d'avant : même famille, mêmes maladies.
+Haricot vert|🫛|Fabacées||5-7||7-9|Il craint le froid : semez-le quand la terre est bien réchauffée, après les Saints de glace. Cueillez souvent pour que la plante continue de produire.
+Petit pois|🟢|Fabacées||2-4||5-7|Il résiste au froid et se sème tôt. Comme toutes les légumineuses, il enrichit le sol en azote : laissez ses racines en terre après la récolte.
+Fève|🫘|Fabacées||2-3||5-7|Une des premières cultures de l'année. Pincez l'extrémité des tiges quand les premières gousses se forment : cela éloigne les pucerons noirs.
+Ail|🧄|Amaryllidacées|||10-11,2-3|6-7|Plantez les gousses pointe vers le haut, juste recouvertes de terre. Récoltez quand le feuillage jaunit, puis laissez sécher les têtes au soleil.
+Oignon|🧅|Amaryllidacées||2-3|3-4|7-8|Le plus simple est de planter des bulbilles au printemps. Récoltez quand les feuilles se couchent et jaunissent.
+Échalote|🧅|Amaryllidacées|||2-3|6-7|Enfoncez les bulbes aux deux tiers, sans les recouvrir entièrement. Chaque bulbe en donnera plusieurs.
+Poireau|🌱|Amaryllidacées||2-4|5-7|9-3|Semé en pépinière, il est repiqué quand il a la grosseur d'un crayon, après avoir raccourci racines et feuilles. Buttez-le pour obtenir un long fût blanc. Il passe l'hiver en terre.
+Épinard|🍃|Amaranthacées||3-4,8-9||5-6,10-12|Il monte vite en graines par temps chaud : semez-le au printemps ou à la fin de l'été plutôt qu'en plein été.
+Chou|🥬|Brassicacées||3-5|5-7|9-2|Protégez-le d'un filet contre la piéride, un papillon blanc dont les chenilles dévorent les feuilles. Selon les variétés, on en récolte presque toute l'année.
+Betterave|🟣|Amaranthacées||4-6||7-10|Chaque « graine » est en fait un petit fruit qui contient plusieurs graines : éclaircissez après la levée.
+Concombre|🥒|Cucurbitacées|4||5-6|7-9|Il aime la chaleur et l'eau. Faites-le grimper sur un grillage : les fruits restent propres et la place est mieux utilisée.
+Poivron|🫑|Solanacées|2-3||5-6|8-10|Il lui faut beaucoup de chaleur pour germer, 20 à 25 °C : semez-le au chaud, à l'intérieur, et plantez-le dehors seulement quand les nuits sont douces.
+Aubergine|🍆|Solanacées|2-3||5-6|8-9|La plus frileuse du potager. Un emplacement abrité, en plein soleil, contre un mur, lui convient parfaitement.
+Courge|🎃|Cucurbitacées|4|5|5-6|9-10|Récoltez avant les gelées, en gardant un bout de tige. Une courge bien mûre se conserve des mois dans un endroit sec et frais, à l'abri du gel.
+Fraisier|🍓|Rosacées|||8-9,3-4|5-7|Les plants installés à la fin de l'été produisent dès le printemps suivant. Paillez sous les pieds pour garder les fraises propres.
+Basilic|🌿|Lamiacées|3-4||5-6|6-9|Très frileux : ne le sortez qu'après les Saints de glace. Pincez les fleurs pour qu'il continue de faire des feuilles. Il s'associe très bien aux tomates.
+Persil|🌿|Apiacées||3-8||5-12|Il est très lent à lever, souvent trois à quatre semaines : ne vous découragez pas ! Faire tremper les graines une nuit accélère la germination.
+Mâche|🍃|Valérianacées||8-10||10-3|La salade de l'hiver : elle supporte très bien le froid. Semez-la sur une terre tassée, elle n'aime pas les sols trop meubles.
+Navet|⚪|Brassicacées||3-4,7-9||5-6,9-12|Rapide à pousser. Récoltez-le jeune, quand il a la taille d'une balle de golf ou un peu plus : il est alors tendre et doux.
+Topinambour|🥔|Astéracées|||2-4|10-3|Très facile, presque trop : il s'étend d'année en année. Laissez les tubercules en terre et récoltez-les au fur et à mesure pendant l'hiver.
+Melon|🍈|Cucurbitacées|4||5-6|7-9|Il demande chaleur et soleil. Un melon est mûr quand il sent bon et que son pédoncule se fendille.
+Chou de Bruxelles|🥦|Brassicacées||4|6|10-2|Il est meilleur après les premières gelées. On récolte les petites pommes de bas en haut de la tige, au fur et à mesure.`
+.split('\n').map(l=>{const [n,e,f,si,so,pl,ha,tip]=l.split('|');return{n,e,f,si:months(si),so:months(so),pl:months(pl),ha:months(ha),tip}});
+
+const MONTH={
+1:{ctx:["Le potager se repose. Le sol, souvent gelé ou détrempé, ne se travaille pas : marcher dessus le tasse et l'asphyxie.","C'est le moment de penser à la saison prochaine : faire le plan du potager en respectant la rotation des cultures, et choisir ses graines."],
+ todo:["Dessiner le plan du potager et prévoir la rotation","Commander ou trier ses graines (elles se gardent plusieurs années)","Nettoyer et affûter les outils","Étaler du compost ou du fumier bien décomposé sur un sol ni gelé ni détrempé","Récolter poireaux, choux, mâche et topinambours"],
+ mot:["Rotation","on ne cultive pas la même famille de légumes au même endroit deux années de suite. Cela évite d'épuiser le sol et limite les maladies et les parasites."]},
+2:{ctx:["Les jours rallongent nettement. Dehors, il fait encore froid, mais à l'intérieur, au chaud et à la lumière, on lance les premiers semis des légumes qui ont besoin d'une longue saison.","Si la terre n'est pas gelée, les plus robustes peuvent déjà être semés dehors : fèves et petits pois."],
+ todo:["Semer au chaud poivrons et aubergines","Planter l'échalote, l'ail de printemps et les topinambours","Semer fèves et petits pois si le sol n'est pas gelé","Préparer les planches de culture avec une grelinette","Mettre les pommes de terre à germer dans un endroit clair et frais"],
+ mot:["Semis en godets","on sème une ou deux graines dans de petits pots. Le jeune plant se repique ensuite avec sa motte, sans abîmer ses racines."]},
+3:{ctx:["Le printemps arrive et le sol se réchauffe doucement. C'est le grand départ des semis en pleine terre : radis, carottes, épinards, petits pois, laitues.","Attention aux gelées, encore fréquentes la nuit : gardez un voile d'hivernage à portée de main."],
+ todo:["Semer en pleine terre radis, carottes, épinards, navets et persil","Semer au chaud tomates, basilic et laitues","Planter oignons, échalotes et premières pommes de terre en fin de mois","Désherber avant que les herbes ne montent en graines","Protéger les jeunes semis du froid avec un voile"],
+ mot:["Éclaircir","retirer une partie des jeunes plants d'un semis trop serré, pour que ceux qui restent aient assez de place, de lumière et de nourriture."]},
+4:{ctx:["« En avril, ne te découvre pas d'un fil » : les journées sont douces, mais les gelées nocturnes restent possibles. Les légumes frileux attendent encore à l'abri.","Le potager se remplit : c'est le mois des repiquages et des pommes de terre."],
+ todo:["Planter les pommes de terre","Semer betteraves, laitues, carottes et radis","Semer au chaud courgettes, courges, concombres et melons","Repiquer les jeunes laitues et choux","Éclaircir les semis de mars"],
+ mot:["Repiquer","transplanter un jeune plant de l'endroit où il a germé vers sa place définitive au potager."]},
+5:{ctx:["Mai est le mois des plantations. Mais la tradition conseille d'attendre les Saints de glace, les 11, 12 et 13 mai, avant de mettre en terre les légumes frileux : tomates, courgettes, poivrons, aubergines, basilic.","Après cette date, le risque de gelée devient faible dans la plupart des régions."],
+ todo:["Planter tomates, courgettes, poivrons et aubergines après les Saints de glace","Semer haricots, courges et courgettes en pleine terre","Butter les pommes de terre","Pailler le sol entre les rangs","Installer les tuteurs des tomates"],
+ mot:["Saints de glace","saint Mamert, saint Pancrace et saint Servais, fêtés les 11, 12 et 13 mai. La tradition dit qu'après eux, il ne gèle plus."]},
+6:{ctx:["Les journées sont les plus longues de l'année et tout pousse vite. Les premières récoltes arrivent : fraises, petits pois, fèves, radis, laitues.","L'arrosage devient la tâche principale : mieux vaut arroser moins souvent, mais abondamment, et au pied."],
+ todo:["Arroser le soir ou tôt le matin, au pied des plantes","Supprimer les gourmands des tomates et les attacher au tuteur","Repiquer les poireaux","Pailler pour garder la fraîcheur","Récolter fraises, petits pois, fèves et premières courgettes"],
+ mot:["Gourmand","pousse qui apparaît à l'aisselle d'une feuille, entre la tige et une branche, sur un pied de tomate. On le pince pour que la plante concentre son énergie sur les fruits."]},
+7:{ctx:["Le plein été : le potager produit en abondance. Chaleur et sécheresse sont les principaux ennemis.","C'est aussi le moment de penser à l'automne et à l'hiver : on sème déjà ce qu'on récoltera dans quelques mois."],
+ todo:["Arroser régulièrement et pailler épais","Récolter tous les jours courgettes, haricots et tomates","Semer navets, carottes d'automne et laitues","Surveiller le mildiou sur tomates et pommes de terre","Récolter l'ail et l'échalote quand les feuilles jaunissent"],
+ mot:["Paillage","couche de matière (paille, tonte de gazon séchée, feuilles) posée sur le sol. Elle garde l'humidité, limite les mauvaises herbes et nourrit la terre en se décomposant."]},
+8:{ctx:["Les récoltes battent leur plein : tomates, poivrons, aubergines, melons. Il fait chaud, la terre sèche vite.","En fin de mois, on sème les légumes d'automne et d'hiver comme la mâche et les épinards, et on installe les fraisiers."],
+ todo:["Récolter et conserver : sauces, bocaux, congélation","Semer mâche, épinards et navets","Planter les nouveaux fraisiers","Récolter ses propres graines sur les plus beaux légumes","Arroser au pied, de préférence le soir"],
+ mot:["Monter en graines","quand une plante fait sa tige florale trop tôt, souvent à cause de la chaleur. Ses feuilles deviennent dures et amères : la salade n'est plus bonne à manger."]},
+9:{ctx:["Les nuits fraîchissent et l'automne s'installe. Le potager offre encore beaucoup : courges, dernières tomates, pommes de terre de conservation.","Une terre ne devrait jamais rester nue : semez un engrais vert sur les planches libérées."],
+ todo:["Récolter les pommes de terre de conservation et les laisser sécher","Récolter les courges avant les premières gelées","Semer mâche et épinards","Semer un engrais vert sur les parcelles vides","Planter les fraisiers si ce n'est pas fait"],
+ mot:["Engrais vert","plante (phacélie, moutarde, trèfle…) semée sur une parcelle libre. Elle protège le sol de la pluie, étouffe les mauvaises herbes, puis on la coupe et on la laisse nourrir la terre."]},
+10:{ctx:["Les premières gelées approchent. On rentre les dernières récoltes fragiles et on prépare le potager pour l'hiver.","Les feuilles mortes qui tombent sont un trésor : elles feront un excellent paillis ou du compost."],
+ todo:["Rentrer les courges dans un endroit sec et hors gel","Planter l'ail","Nettoyer les planches et composter les restes de cultures saines","Pailler avec les feuilles mortes","Récolter poireaux, mâche et premiers choux"],
+ mot:["Compost","mélange de déchets de cuisine et de jardin décomposés, qui devient un terreau riche. Épluchures, marc de café et tontes y vont ; viande, poisson et plantes malades n'y vont pas."]},
+11:{ctx:["Le froid s'installe. Les légumes d'hiver tiennent bon au jardin : poireaux, choux, mâche, topinambours, navets.","Dans les terres lourdes et argileuses, on peut retourner grossièrement le sol avant l'hiver : le gel émiettera les mottes."],
+ todo:["Finir de planter l'ail","Protéger les légumes du froid avec un voile ou un paillis épais","Ramasser les feuilles mortes pour le paillage et le compost","Retourner grossièrement les sols argileux","Récolter choux, poireaux, mâche et navets"],
+ mot:["Voile d'hivernage","tissu léger et blanc posé sur les cultures. Il laisse passer la lumière et l'eau mais protège des gelées légères, gagnant quelques degrés."]},
+12:{ctx:["Le potager est au repos, et le jardinier aussi ! Les légumes d'hiver se récoltent au fur et à mesure des besoins.","C'est le moment de faire le bilan de la saison : ce qui a bien poussé, ce qui a raté, et ce que l'on veut essayer l'an prochain."],
+ todo:["Récolter poireaux, choux, mâche et topinambours","Protéger les cultures en place par grand froid","Noter le bilan de la saison dans un carnet","Feuilleter les catalogues de graines","Entretenir et ranger les outils"],
+ mot:["Grelinette","grande fourche à deux manches. Elle ameublit la terre en profondeur sans la retourner, ce qui préserve la vie du sol et les vers de terre."]},
+};
+
+// hand-written questions: [question, good answer, wrong answers..., explanation, months]
+const QS=[
+['Quelles sont les dates des Saints de glace ?','Les 11, 12 et 13 mai',['Les 1er, 2 et 3 avril','Les 21, 22 et 23 juin','Les 1er, 2 et 3 novembre'],"Après les Saints de glace, les gelées deviennent rares : on peut planter tomates, courgettes et autres légumes frileux.",[4,5]],
+['À quoi sert principalement le paillage ?','Garder l\'humidité et limiter les mauvaises herbes',['Attirer les oiseaux','Faire mûrir les fruits plus vite','Éloigner les limaces à coup sûr'],"Le paillis protège le sol du soleil et du dessèchement. En se décomposant, il nourrit aussi la terre.",[5,6,7,8,10]],
+['Qu\'appelle-t-on un « gourmand » sur un pied de tomate ?','Une pousse qui naît à l\'aisselle d\'une feuille',['Un fruit trop gros','Une feuille malade','Une racine qui sort de terre'],"On pince les gourmands pour que la plante mette son énergie dans les fruits plutôt que dans les feuilles.",[6,7]],
+['Que veut dire « butter » des pommes de terre ?','Ramener de la terre au pied des plantes',['Couper les fleurs','Arroser abondamment','Retirer les feuilles du bas'],"Le buttage protège les tubercules de la lumière (ils verdiraient) et favorise la formation de nouvelles pommes de terre.",[5,6]],
+['Pourquoi pratique-t-on la rotation des cultures ?','Pour ne pas épuiser le sol et limiter les maladies',['Pour que le potager soit plus joli','Pour récolter plus tôt','Parce que les graines coûtent moins cher'],"Chaque famille de légumes puise des éléments différents dans le sol et a ses propres maladies. Changer de place chaque année les évite.",[1,2,12]],
+['Quelle famille de légumes enrichit le sol en azote ?','Les légumineuses : pois, haricots, fèves',['Les choux','Les courges','Les salades'],"Des bactéries vivent dans de petites boules sur leurs racines et fixent l'azote de l'air. Le sol en profite pour la culture suivante.",[2,3,4,9]],
+['Quel est le meilleur moment pour arroser en été ?','Le soir ou tôt le matin',['En plein midi','Uniquement quand il pleut','Toutes les heures, un peu'],"Aux heures fraîches, l'eau s'évapore moins et pénètre dans le sol. Et on arrose au pied, pas sur les feuilles.",[6,7,8]],
+['Que veut dire « éclaircir » un semis ?','Retirer des plants pour laisser de la place aux autres',['Le mettre en pleine lumière','Ajouter du sable','L\'arroser à l\'eau claire'],"Des plants trop serrés restent petits. En éclaircissant, on laisse à chacun assez de place pour se développer.",[3,4,5]],
+['Qu\'est-ce qu\'un engrais vert ?','Une plante semée pour couvrir et nourrir le sol',['Un engrais chimique de couleur verte','Du gazon coupé','Une salade qu\'on ne mange pas'],"Phacélie, moutarde ou trèfle protègent la terre l'hiver, puis on les coupe et ils la nourrissent en se décomposant.",[8,9,10]],
+['Quelle maladie touche tomates et pommes de terre par temps chaud et humide ?','Le mildiou',['La rouille','La varicelle','L\'oïdium des roses'],"Le mildiou est un champignon qui fait brunir feuilles et fruits. On le limite en arrosant au pied et en évitant de mouiller le feuillage.",[6,7,8]],
+['Pourquoi une laitue « monte-t-elle en graines » ?','À cause de la chaleur et de la sécheresse',['Parce qu\'elle a trop d\'eau','Parce qu\'on l\'a semée trop profond','À cause du froid'],"Pour se reproduire avant de mourir de soif, la laitue fait sa tige florale. Ses feuilles deviennent alors amères.",[6,7,8]],
+['Qu\'est-ce qui ne doit pas aller dans le compost ?','Les restes de viande et de poisson',['Les épluchures de légumes','Le marc de café','Les feuilles mortes'],"La viande et le poisson attirent les rats et sentent mauvais en se décomposant.",[10,11,1]],
+['Quelle plante aromatique est l\'amie traditionnelle de la tomate ?','Le basilic',['La menthe','Le romarin','Le thym'],"Le basilic aime les mêmes conditions que la tomate, chaleur et arrosage régulier, et on dit qu'il éloigne certains insectes.",[4,5,6]],
+['Quels insectes sont les alliés du jardinier contre les pucerons ?','Les coccinelles',['Les doryphores','Les limaces','Les piérides'],"Une larve de coccinelle peut dévorer des dizaines de pucerons par jour.",[5,6,7]],
+['Pourquoi ne pas marcher sur une terre détrempée ?','On la tasse et elle manque d\'air',['On risque d\'abîmer ses chaussures','Cela fait geler le sol','Cela fait pousser les mauvaises herbes'],"Une terre tassée devient compacte : l'eau et l'air circulent mal, et les racines ont du mal à s'y enfoncer.",[1,2,11,12]],
+['Que veut dire « repiquer » un plant ?','Le transplanter à sa place définitive',['Le piquer avec un bâton pour l\'aérer','Couper ses feuilles','Le semer une deuxième fois'],"On repique les jeunes plants nés en godet ou en pépinière quand ils sont assez forts.",[4,5,6]],
+['Combien de temps faut-il à un radis pour être récolté ?','Environ un mois',['Une semaine','Trois mois','Un an'],"C'est le légume le plus rapide du potager, d'où son surnom de « radis de dix-huit jours » pour certaines variétés.",[3,4,5,9]],
+['À quelle profondeur sème-t-on une graine, en règle générale ?','Deux à trois fois sa taille',['Toujours à 10 cm','En surface, sans la couvrir','Le plus profond possible'],"Une petite graine a peu de réserves : trop profond, la jeune pousse s'épuise avant d'atteindre la lumière.",[3,4,5]],
+['Pourquoi éviter de planter des pommes de terre là où il y avait des tomates ?','Elles sont de la même famille et partagent les mêmes maladies',['Les tomates rendent le sol trop acide','Les pommes de terre n\'aiment pas l\'ombre','Ce n\'est pas un problème'],"Tomates, pommes de terre, poivrons et aubergines sont des Solanacées. Le mildiou et les parasites restent dans le sol.",[2,3,4]],
+['Où conserver les courges pendant l\'hiver ?','Dans un endroit sec, frais et hors gel',['Au réfrigérateur','Dehors, sous la neige','Dans une pièce humide et chaude'],"Une courge mûre, avec sa tige, se garde plusieurs mois à 10-15 °C dans un endroit aéré.",[9,10,11]],
+['À quoi sert un voile d\'hivernage ?','Protéger les cultures des gelées légères',['Empêcher la pluie de passer','Cacher le potager des voisins','Attirer les abeilles'],"Ce voile léger laisse passer l'eau et la lumière et fait gagner quelques degrés aux plantes qu'il couvre.",[3,4,10,11,12]],
+['Que fait la grelinette ?','Elle ameublit la terre sans la retourner',['Elle coupe les haies','Elle sème les graines','Elle arrose en goutte-à-goutte'],"En ameublissant sans retourner, elle respecte les couches du sol et la vie qui s'y trouve, comme les vers de terre.",[1,2,12]],
+['Quand plante-t-on l\'ail le plus souvent ?','En automne',['En plein été','Jamais : on le sème','Uniquement en juin'],"L'ail planté en octobre ou novembre passe l'hiver en terre et donne de belles têtes l'été suivant. On peut aussi planter l'ail rose en fin d'hiver.",[9,10,11]],
+['Pourquoi les fèves attirent-elles l\'attention des jardiniers au printemps ?','Les pucerons noirs s\'installent au bout des tiges',['Elles fleurissent en hiver','Elles grimpent sur les murs','Elles sont toxiques crues'],"On pince l'extrémité des tiges quand les gousses se forment : les pucerons, qui aiment ces jeunes pousses tendres, ont moins de prise.",[4,5,6]],
+];
+
+const $=id=>document.getElementById(id);
+const NOW=new Date().getMonth()+1;
+let M=NOW,quiz=null;
+const QKEY='potager-quiz-v1';
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const near=(set,m)=>set.has(m)||set.has(m===1?12:m-1)||set.has(m===12?1:m+1);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function chips(list){
+  if(!list.length)return '<p class="none">Rien ce mois-ci.</p>';
+  return '<div class="chips">'+list.map(v=>'<button class="chip" data-v="'+VEG.indexOf(v)+'"><span aria-hidden="true">'+v.e+'</span>'+v.n+'</button>').join('')+'</div>';
+}
+function render(){
+  const md=MONTH[M];
+  $('mname').textContent=MOIS[M-1][0].toUpperCase()+MOIS[M-1].slice(1);
+  $('today').innerHTML=M===NOW?'<span style="font-size:13px;opacity:.8">C\'est le mois en cours.</span>':'<button id="back">Revenir au mois en cours ('+MOIS[NOW-1]+')</button>';
+  if(M!==NOW)$('back').onclick=()=>{M=NOW;render()};
+  $('ctx').innerHTML='<h3>Le potager en '+MOIS[M-1]+'</h3>'+md.ctx.map(p=>'<p>'+p+'</p>').join('');
+  $('todo').innerHTML=md.todo.map(t=>'<li>'+t+'</li>').join('');
+  const si=VEG.filter(v=>v.si.has(M)),so=VEG.filter(v=>v.so.has(M));
+  $('sow').innerHTML=!si.length&&!so.length?chips([]):(si.length?'<p class="sub">Au chaud, à l\'intérieur</p>'+chips(si):'')+(so.length?'<p class="sub">En pleine terre</p>'+chips(so):'');
+  $('plant').innerHTML=chips(VEG.filter(v=>v.pl.has(M)));
+  $('harv').innerHTML=chips(VEG.filter(v=>v.ha.has(M)));
+  $('mot').innerHTML='<b>'+md.mot[0]+'</b> : '+md.mot[1];
+  quiz=null;renderQuiz();
+}
+
+function fiche(i){
+  const v=VEG[i];
+  $('fname').innerHTML='<span aria-hidden="true">'+v.e+'</span>'+v.n;
+  $('ffam').textContent='Famille des '+v.f;
+  let h='<div></div>'+MOIS.map((m,k)=>'<div class="h'+(k+1===M?' cur':'')+'">'+m[0].toUpperCase()+'</div>').join('');
+  const rows=[['Semis abri',v.si,'var(--sow)'],['Semis terre',v.so,'var(--sow)'],['Plantation',v.pl,'var(--plant)'],['Récolte',v.ha,'var(--harv)']];
+  rows.filter(r=>r[1].size).forEach(([l,s,k])=>{
+    h+='<div class="l">'+l+'</div>';
+    for(let m=1;m<=12;m++)h+='<div class="c'+(s.has(m)?' on':'')+(m===M?' cur':'')+'" style="--k:'+k+'" title="'+l+' : '+MOIS[m-1]+(s.has(m)?' oui':' non')+'"></div>';
+  });
+  $('fcal').innerHTML=h;
+  $('ftip').textContent=v.tip;
+  $('fiche').showModal();
+}
+
+// quiz: questions drawn from this month's calendar, completed with hand-written questions about techniques
+function genQuestions(){
+  const out=[],m=MOIS[M-1];
+  const kinds=[
+    ['ha','Lequel de ces légumes peut-on récolter en '+m+' ?','se récolte en '+m],
+    ['so','Lequel de ces légumes peut-on semer en pleine terre en '+m+' ?','se sème en pleine terre en '+m],
+    ['pl','Lequel de ces légumes peut-on planter en '+m+' ?','se plante en '+m],
+    ['si','Lequel de ces légumes peut-on semer au chaud, à l\'intérieur, en '+m+' ?','se sème au chaud en '+m],
+  ];
+  for(const [k,q,why] of shuffle(kinds)){
+    const good=VEG.filter(v=>v[k].has(M)),bad=VEG.filter(v=>!near(v[k],M));
+    if(!good.length||bad.length<3)continue;
+    const g=good[Math.floor(Math.random()*good.length)];
+    out.push({q,a:g.e+' '+g.n,w:shuffle(bad.slice()).slice(0,3).map(v=>v.e+' '+v.n),x:g.n+' '+why+'. '+g.tip});
+    if(out.length===2)break;
+  }
+  const inMonth=QS.filter(q=>q[4].includes(M)),other=QS.filter(q=>!q[4].includes(M));
+  const hand=shuffle(inMonth.slice()).concat(shuffle(other.slice())).slice(0,5-out.length);
+  hand.forEach(q=>out.push({q:q[0],a:q[1],w:q[2],x:q[3]}));
+  return shuffle(out).map(q=>({...q,opts:shuffle([q.a,...q.w])}));
+}
+function best(){try{return JSON.parse(localStorage.getItem(QKEY))||{}}catch(e){return{}}}
+function renderQuiz(){
+  const b=$('quiz'),bs=best()[M];
+  if(!quiz){
+    b.innerHTML='<h3 style="justify-content:center">Quiz de '+MOIS[M-1]+'</h3><p>Cinq questions sur ce qu\'on fait au potager ce mois-ci, avec une explication après chaque réponse.'+(bs!==undefined?' Votre meilleur score ce mois-ci : '+bs+'/5.':'')+'</p><button class="main" id="qstart">Commencer le quiz</button>';
+    $('qstart').onclick=()=>{quiz={qs:genQuestions(),i:0,score:0,answered:null};renderQuiz()};
+    return;
+  }
+  if(quiz.i>=quiz.qs.length){
+    const all=best(),rec=all[M]===undefined||quiz.score>all[M];
+    if(rec){all[M]=quiz.score;try{localStorage.setItem(QKEY,JSON.stringify(all))}catch(e){}}
+    const msg=quiz.score===5?'Parfait, vous avez la main verte !':quiz.score>=3?'Bien joué !':'Relisez le mois et réessayez.';
+    b.innerHTML='<h3 style="justify-content:center">Quiz de '+MOIS[M-1]+' : '+quiz.score+'/5</h3><p>'+msg+(rec&&quiz.score?' Nouveau record pour ce mois.':'')+'</p><button class="main" id="qagain">Nouvelles questions</button>';
+    $('qagain').onclick=()=>{quiz={qs:genQuestions(),i:0,score:0,answered:null};renderQuiz()};
+    return;
+  }
+  const q=quiz.qs[quiz.i],ans=quiz.answered;
+  let h='<div class="q"><div class="n">Question '+(quiz.i+1)+' sur '+quiz.qs.length+' · score '+quiz.score+'</div><h4>'+esc(q.q)+'</h4><div class="opts">';
+  q.opts.forEach((o,k)=>{
+    const cls=ans===null?'':o===q.a?' good':k===ans?' bad':'';
+    h+='<button class="opt'+cls+'" data-k="'+k+'"'+(ans!==null?' disabled':'')+'>'+esc(o)+'</button>';
+  });
+  h+='</div>';
+  if(ans!==null)h+='<div class="expl"><b>'+(q.opts[ans]===q.a?'Bonne réponse !':'Réponse : '+esc(q.a)+'.')+'</b> '+esc(q.x)+'</div><div class="qnav"><button class="main" id="qnext">'+(quiz.i+1<quiz.qs.length?'Question suivante':'Voir le score')+'</button></div>';
+  b.innerHTML=h+'</div>';
+  b.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
+    if(quiz.answered!==null)return;
+    quiz.answered=+o.dataset.k;if(q.opts[quiz.answered]===q.a)quiz.score++;renderQuiz();$('qnext').focus();
+  });
+  if(ans!==null)$('qnext').onclick=()=>{quiz.i++;quiz.answered=null;renderQuiz();$('quiz').scrollIntoView({block:'nearest',behavior:'smooth'})};
+}
+
+document.addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)fiche(+c.dataset.v)});
+$('fclose').onclick=()=>$('fiche').close();
+$('fiche').addEventListener('click',e=>{if(e.target===$('fiche'))$('fiche').close()});
+$('prev').onclick=()=>{M=M===1?12:M-1;render()};
+$('nextm').onclick=()=>{M=M===12?1:M+1;render()};
+render();
+</script>
+</body>
+</html>
