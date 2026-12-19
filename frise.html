@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Frise">
+<title>Frise chronologique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--felt:light-dark(#1f7047,#123f2a);--felt2:light-dark(#145232,#0a2619);--ink:#f4f8f2;--card:#fffdf7;--red:#c41f2b;--blk:#18181a;--gold:#f2c14e;--line:rgba(255,255,255,.28)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--felt2)}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse 120% 80% at 50% 20%,var(--felt),var(--felt2));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left))}
+.wrap{max-width:1600px;margin:0 auto}
+button,a.btn,select{font:600 15px/1 Inter,system-ui,sans-serif;color:var(--ink);background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+select{appearance:none;padding-right:30px;background:rgba(0,0,0,.24) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23f4f8f2' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center}
+select option{color:#18181a}
+button:active,a.btn:active{background:rgba(0,0,0,.4)}
+button:focus-visible,a.btn:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.main{background:var(--gold);color:var(--blk);border-color:var(--gold)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 0 10px}
+h1{font:700 30px/1.05 'Libre Baskerville',Georgia,serif;margin:0;letter-spacing:-.01em}
+h1 small{display:block;font:400 13px/1.4 Inter,sans-serif;opacity:.75;margin-top:4px}
+.stats{display:flex;gap:16px;font-variant-numeric:tabular-nums;opacity:.9;margin-right:auto;align-items:center}
+.stats b{font-weight:600}
+.lives{color:#ff8a8a;letter-spacing:2px;font-size:18px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.draw{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 24px;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:20px;padding:16px 20px;margin-bottom:14px;min-height:150px}
+.draw .lbl{font-size:13px;text-transform:uppercase;letter-spacing:.08em;opacity:.75;margin:0 0 6px}
+.draw .msg{font-weight:600;max-width:46ch}
+.draw .msg.good{color:var(--gold)}
+.draw .msg.bad{color:#ffb3b3}
+.card{width:168px;min-height:118px;border-radius:12px;background:var(--card);color:var(--blk);box-shadow:0 2px 6px rgba(0,0,0,.35);padding:10px 12px;display:flex;flex-direction:column;gap:4px;position:relative;flex:none}
+.card .y{font:700 20px/1.1 'Libre Baskerville',Georgia,serif;font-variant-numeric:tabular-nums}
+.card .y small{font:600 11px/1 Inter,sans-serif;opacity:.65}
+.card .t{font:600 14px/1.25 Inter,sans-serif;hyphens:auto;overflow-wrap:break-word}
+.card .foot{display:flex;justify-content:space-between;align-items:end;gap:6px;margin-top:auto}
+.card .cat{font:700 10px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:hsl(var(--h) 55% 38%)}
+a.wk{font:600 11px/1 Inter,sans-serif;color:#1d5fa8;text-decoration:none;padding:8px 4px;margin:-8px -4px;white-space:nowrap;-webkit-user-select:none}
+a.wk:hover{text-decoration:underline}
+a.wk:focus-visible{outline:2px solid var(--gold);border-radius:4px}
+.draw .msg a.wk{font-size:14px;color:var(--gold);text-decoration:underline;margin:0;padding:0 2px}
+.card.big{width:220px;min-height:150px;box-shadow:0 0 0 3px var(--gold),0 6px 16px rgba(0,0,0,.45)}
+.card.big .y{font-size:28px;opacity:.35}
+.card.big .t{font-size:17px}
+.card.big .cat{margin-top:auto}
+.card.miss{box-shadow:0 0 0 3px var(--red),0 2px 6px rgba(0,0,0,.35)}
+.card.new{animation:pop .6s}
+@keyframes pop{0%{transform:scale(.85);opacity:.3}60%{transform:scale(1.05)}100%{transform:none}}
+.line{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px 0;padding-bottom:28px}
+.slot{all:unset;box-sizing:border-box;width:34px;margin:0 4px;border-radius:10px;border:2px dashed rgba(255,255,255,.35);display:grid;place-items:center;font:700 20px/1 Inter,sans-serif;color:rgba(255,255,255,.6);cursor:pointer;flex:none;transition:background .12s,border-color .12s,width .12s}
+.slot:hover,.slot:focus-visible{background:rgba(242,193,78,.25);border-color:var(--gold);color:var(--gold);outline:none}
+.slot:active{background:rgba(242,193,78,.45)}
+.line.off .slot{visibility:hidden;width:8px;margin:0}
+details{margin:0 0 12px;font-size:14px;opacity:.9}
+summary{cursor:pointer;font-weight:600}
+details p{margin:6px 0 0}
+dialog{border:1px solid var(--line);border-radius:18px;background:#123f2a;color:var(--ink);padding:24px 26px;max-width:min(440px,90vw);text-align:center}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{font:700 28px/1.1 'Libre Baskerville',Georgia,serif;margin:0 0 10px;color:var(--gold)}
+dialog p{margin:0 0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Frise<small>chronologique</small></h1>
+  <div class="stats"><span>Bonnes réponses <b id="sc">0</b></span><span>Cartes <b id="nb">0</b>/<b id="max">25</b></span><span class="lives" id="lives" aria-label="Vies"></span></div>
+  <div class="ctl">
+    <a class="btn" href="index.html">Menu</a>
+    <select id="theme" aria-label="Thème">
+      <option value="all">Tous les thèmes</option>
+      <option value="fr">Histoire de France</option>
+      <option value="monde">Histoire du monde</option>
+      <option value="sci">Sciences et inventions</option>
+      <option value="arts">Arts, lettres et sport</option>
+    </select>
+    <button id="new">Nouvelle partie</button>
+  </div>
+</header>
+<div class="draw">
+  <div id="cur"></div>
+  <div><p class="lbl" id="lbl">À placer</p><div class="msg" id="msg" aria-live="polite"></div><button id="next" class="main" hidden style="margin-top:10px">Carte suivante</button></div>
+</div>
+<details><summary>Comment jouer</summary>
+<p>Placez chaque événement au bon endroit de la frise, entre ce qui s'est passé avant et ce qui s'est passé après : touchez l'emplacement en pointillés. Vous n'avez pas besoin de connaître la date exacte, seulement l'ordre. Une erreur coûte une vie, et la carte se range quand même à sa place, en rouge. La partie s'arrête après trois erreurs ou vingt-cinq cartes. Les cartes ratées reviennent plus souvent dans les parties suivantes.</p>
+</details>
+<div class="line" id="line" aria-label="Frise"></div>
+</div>
+<dialog id="end"><h2 id="endH">Partie terminée</h2><p id="endT"></p><button id="again" class="main">Rejouer</button></dialog>
+<script>
+// année · thème · événement · article Wikipédia ; "~" devant l'année = date approximative ; années négatives = av. J.-C.
+const DATA=`
+800|fr|Charlemagne est couronné empereur|Charlemagne
+1066|fr|Guillaume le Conquérant gagne la bataille de Hastings|Bataille d'Hastings
+1163|arts|Début de la construction de Notre-Dame de Paris|Cathédrale Notre-Dame de Paris
+1214|fr|Bataille de Bouvines|Bataille de Bouvines
+1431|fr|Jeanne d'Arc meurt sur le bûcher à Rouen|Jeanne d'Arc
+1515|fr|Bataille de Marignan|Bataille de Marignan
+1539|fr|L'ordonnance de Villers-Cotterêts impose le français dans les actes officiels|Ordonnance de Villers-Cotterêts
+1572|fr|Massacre de la Saint-Barthélemy|Massacre de la Saint-Barthélemy
+1598|fr|Henri IV signe l'édit de Nantes|Édit de Nantes
+1610|fr|Assassinat d'Henri IV par Ravaillac|Assassinat d'Henri IV
+1682|fr|Louis XIV installe la cour à Versailles|Château de Versailles
+1685|fr|Révocation de l'édit de Nantes|Révocation de l'édit de Nantes
+1789|fr|Prise de la Bastille|Prise de la Bastille
+1793|fr|Exécution de Louis XVI|Exécution de Louis XVI
+1804|fr|Sacre de Napoléon Ier|Sacre de Napoléon Ier
+1815|fr|Bataille de Waterloo|Bataille de Waterloo
+1848|fr|Abolition définitive de l'esclavage en France|Décret d'abolition de l'esclavage du 27 avril 1848
+1870|fr|Proclamation de la IIIe République|Proclamation de la République du 4 septembre 1870
+1905|fr|Loi de séparation des Églises et de l'État|Loi de séparation des Églises et de l'État
+1918|fr|Armistice de la Première Guerre mondiale|Armistice du 11 novembre 1918
+1944|fr|Débarquement allié en Normandie|Débarquement de Normandie
+1945|fr|Les Françaises votent pour la première fois|Droit de vote des femmes en France
+1958|fr|Naissance de la Ve République|Cinquième République
+1968|fr|Les événements de Mai 68|Mai 68
+1981|fr|Abolition de la peine de mort en France|Abolition de la peine de mort en France
+2002|fr|Les pièces et billets en euros entrent en circulation|Euro
+~-2560|monde|Construction de la pyramide de Khéops|Pyramide de Khéops
+-776|monde|Premiers Jeux olympiques antiques|Jeux olympiques antiques
+-753|monde|Fondation légendaire de Rome|Fondation de Rome
+-323|monde|Mort d'Alexandre le Grand|Alexandre le Grand
+-44|monde|Assassinat de Jules César|Assassinat de Jules César
+79|monde|Le Vésuve ensevelit Pompéi|Éruption du Vésuve en 79
+476|monde|Chute de l'Empire romain d'Occident|Chute de l'Empire romain d'Occident
+622|monde|L'Hégire : Mahomet quitte La Mecque pour Médine|Hégire
+1095|monde|Le pape Urbain II appelle à la première croisade|Première croisade
+1215|monde|Signature de la Grande Charte en Angleterre|Magna Carta
+1347|monde|La peste noire arrive en Europe|Peste noire
+1453|monde|Les Ottomans prennent Constantinople|Chute de Constantinople
+1492|monde|Christophe Colomb atteint l'Amérique|Christophe Colomb
+1517|monde|Martin Luther publie ses 95 thèses|Quatre-vingt-quinze thèses
+1620|monde|Le Mayflower débarque en Amérique|Mayflower
+1776|monde|Déclaration d'indépendance des États-Unis|Déclaration d'indépendance des États-Unis
+1865|monde|Abolition de l'esclavage aux États-Unis|Treizième amendement de la Constitution des États-Unis
+1917|monde|Révolution russe d'Octobre|Révolution d'Octobre
+1929|monde|Krach de Wall Street|Krach de 1929
+1945|monde|Bombe atomique sur Hiroshima|Bombardements atomiques d'Hiroshima et Nagasaki
+1947|monde|Indépendance de l'Inde|Indépendance de l'Inde
+1957|monde|Signature du traité de Rome, qui crée la CEE|Traité de Rome (1957)
+1961|monde|Construction du mur de Berlin|Mur de Berlin
+1969|monde|Premiers pas de l'homme sur la Lune|Apollo 11
+1989|monde|Chute du mur de Berlin|Chute du mur de Berlin
+1994|monde|Nelson Mandela devient président de l'Afrique du Sud|Nelson Mandela
+2001|monde|Attentats du 11 septembre aux États-Unis|Attentats du 11 septembre 2001
+~1455|sci|Gutenberg imprime sa Bible|Bible de Gutenberg
+1543|sci|Copernic place le Soleil au centre du monde|Héliocentrisme
+1610|sci|Galilée observe les lunes de Jupiter à la lunette|Sidereus nuncius
+1687|sci|Newton publie sa loi de la gravitation universelle|Philosophiae naturalis principia mathematica
+1783|sci|Premier vol humain en montgolfière|Montgolfière
+1796|sci|Jenner réalise la première vaccination, contre la variole|Edward Jenner
+1825|sci|Ouverture de la première ligne de chemin de fer publique|Stockton and Darlington Railway
+1859|sci|Darwin publie L'Origine des espèces|L'Origine des espèces
+1876|sci|Graham Bell dépose le brevet du téléphone|Alexander Graham Bell
+1879|sci|Edison met au point son ampoule électrique|Lampe à incandescence
+1885|sci|Pasteur vaccine un enfant contre la rage|Vaccin contre la rage
+1895|sci|Première projection publique du cinématographe des frères Lumière|Cinématographe
+1896|sci|Becquerel découvre la radioactivité|Radioactivité
+1903|sci|Premier vol motorisé des frères Wright|Frères Wright
+1905|sci|Einstein publie la relativité restreinte|Relativité restreinte
+1928|sci|Fleming découvre la pénicilline|Pénicilline
+1953|sci|Découverte de la structure en double hélice de l'ADN|Acide désoxyribonucléique
+1957|sci|Spoutnik, premier satellite artificiel|Spoutnik 1
+1961|sci|Youri Gagarine, premier homme dans l'espace|Youri Gagarine
+1991|sci|Le World Wide Web est ouvert au public|World Wide Web
+2007|sci|Sortie du premier iPhone|IPhone
+80|arts|Inauguration du Colisée à Rome|Colisée
+~1503|arts|Léonard de Vinci commence La Joconde|La Joconde
+1512|arts|Michel-Ange achève le plafond de la chapelle Sixtine|Plafond de la chapelle Sixtine
+1605|arts|Cervantès publie la première partie de Don Quichotte|Don Quichotte
+1616|arts|Mort de Shakespeare|William Shakespeare
+1664|arts|Première représentation du Tartuffe de Molière|Tartuffe ou l'Imposteur
+1668|arts|La Fontaine publie son premier recueil de Fables|Fables de La Fontaine
+1751|arts|Parution du premier volume de l'Encyclopédie|Encyclopédie ou Dictionnaire raisonné des sciences, des arts et des métiers
+1756|arts|Naissance de Mozart|Wolfgang Amadeus Mozart
+1793|arts|Le Louvre ouvre ses portes comme musée|Musée du Louvre
+1824|arts|Première de la 9e symphonie de Beethoven|Symphonie no 9 de Beethoven
+1857|arts|Flaubert publie Madame Bovary|Madame Bovary
+1862|arts|Victor Hugo publie Les Misérables|Les Misérables
+1872|arts|Monet peint Impression, soleil levant|Impression, soleil levant
+1886|arts|Inauguration de la statue de la Liberté|Statue de la Liberté
+1889|arts|Inauguration de la tour Eiffel|Tour Eiffel
+1896|arts|Premiers Jeux olympiques modernes, à Athènes|Jeux olympiques d'été de 1896
+1903|arts|Premier Tour de France cycliste|Tour de France 1903
+1930|arts|Première Coupe du monde de football|Coupe du monde de football 1930
+1937|arts|Picasso peint Guernica|Guernica (tableau)
+1943|arts|Saint-Exupéry publie Le Petit Prince|Le Petit Prince
+1946|arts|Premier Festival de Cannes|Festival de Cannes 1946
+-58|fr|Jules César commence la conquête de la Gaule|Guerre des Gaules
+-52|fr|Vercingétorix se rend à César après le siège d'Alésia|Siège d'Alésia
+732|fr|Charles Martel arrête une armée arabe près de Poitiers|Bataille de Poitiers (732)
+987|fr|Hugues Capet est élu roi des Francs|Hugues Capet
+1270|fr|Saint Louis meurt devant Tunis pendant la huitième croisade|Louis IX
+1307|fr|Philippe le Bel fait arrêter les Templiers|Procès de l'ordre du Temple
+1337|fr|Début de la guerre de Cent Ans|Guerre de Cent Ans
+1415|fr|Défaite française à Azincourt|Bataille d'Azincourt
+1429|fr|Jeanne d'Arc délivre Orléans|Siège d'Orléans
+1453|fr|Bataille de Castillon, qui met fin à la guerre de Cent Ans|Bataille de Castillon
+1534|fr|Jacques Cartier explore le Canada|Jacques Cartier
+1562|fr|Début des guerres de Religion|Guerres de Religion (France)
+1635|fr|Richelieu fonde l'Académie française|Académie française
+1643|fr|Louis XIV devient roi à l'âge de quatre ans|Louis XIV
+1648|fr|Début de la Fronde|Fronde
+1715|fr|Mort de Louis XIV|Mort de Louis XIV
+1789|fr|Déclaration des droits de l'homme et du citoyen|Déclaration des droits de l'homme et du citoyen de 1789
+1792|fr|Proclamation de la Première République|Première République
+1799|fr|Coup d'État du 18 Brumaire de Bonaparte|Coup d'État du 18 Brumaire
+1804|fr|Promulgation du Code civil|Code civil des Français
+1830|fr|Les Trois Glorieuses renversent Charles X|Trois Glorieuses
+1851|fr|Coup d'État de Louis-Napoléon Bonaparte|Coup d'État du 2 décembre 1851
+1871|fr|La Commune de Paris|Commune de Paris
+1881|fr|Lois Jules Ferry : l'école primaire devient gratuite|Lois Jules Ferry
+1894|fr|Début de l'affaire Dreyfus|Affaire Dreyfus
+1916|fr|Bataille de Verdun|Bataille de Verdun
+1936|fr|Le Front populaire instaure les congés payés|Front populaire (France)
+1940|fr|Appel du 18 juin du général de Gaulle|Appel du 18 Juin
+1962|fr|Les accords d'Évian mettent fin à la guerre d'Algérie|Accords d'Évian
+1975|fr|Loi Veil sur l'interruption volontaire de grossesse|Loi Veil
+1994|fr|Ouverture du tunnel sous la Manche|Tunnel sous la Manche
+~-1750|monde|Le roi Hammurabi fait graver son code de lois|Code de Hammurabi
+-490|monde|Bataille de Marathon|Bataille de Marathon
+-221|monde|Qin Shi Huang unifie la Chine|Qin Shi Huang
+-27|monde|Auguste devient le premier empereur romain|Auguste
+313|monde|L'édit de Milan autorise le christianisme dans l'Empire romain|Édit de Milan
+1206|monde|Gengis Khan unifie les tribus mongoles|Gengis Khan
+1271|monde|Marco Polo part pour la Chine|Marco Polo
+1498|monde|Vasco de Gama atteint l'Inde par la mer|Vasco de Gama
+1519|monde|Magellan part pour le premier tour du monde|Fernand de Magellan
+1521|monde|Cortés s'empare de Tenochtitlan, capitale aztèque|Chute de Tenochtitlan
+1588|monde|Défaite de l'Invincible Armada espagnole|Invincible Armada
+1648|monde|Les traités de Westphalie mettent fin à la guerre de Trente Ans|Traités de Westphalie
+1649|monde|Exécution du roi Charles Ier d'Angleterre|Charles Ier (roi d'Angleterre)
+1804|monde|Haïti proclame son indépendance|Révolution haïtienne
+1861|monde|Début de la guerre de Sécession|Guerre de Sécession
+1869|monde|Inauguration du canal de Suez|Canal de Suez
+1871|monde|L'Empire allemand est proclamé à Versailles|Empire allemand
+1912|monde|Naufrage du Titanic|Titanic
+1914|monde|Assassinat de l'archiduc François-Ferdinand à Sarajevo|Attentat de Sarajevo
+1919|monde|Signature du traité de Versailles|Traité de Versailles
+1933|monde|Hitler devient chancelier d'Allemagne|Adolf Hitler
+1939|monde|L'Allemagne envahit la Pologne|Campagne de Pologne (1939)
+1945|monde|Création de l'Organisation des Nations unies|Organisation des Nations unies
+1948|monde|Adoption de la Déclaration universelle des droits de l'homme|Déclaration universelle des droits de l'homme
+1949|monde|Mao Zedong proclame la République populaire de Chine|République populaire de Chine
+1962|monde|Crise des missiles de Cuba|Crise des missiles de Cuba
+1963|monde|Martin Luther King prononce « I have a dream »|I have a dream
+1963|monde|Assassinat de John F. Kennedy à Dallas|Assassinat de John F. Kennedy
+1986|monde|Catastrophe nucléaire de Tchernobyl|Catastrophe nucléaire de Tchernobyl
+1991|monde|Dissolution de l'URSS|Dislocation de l'URSS
+2008|monde|Barack Obama est élu président des États-Unis|Barack Obama
+~-240|sci|Ératosthène mesure la circonférence de la Terre|Ératosthène
+1628|sci|Harvey décrit la circulation du sang|William Harvey
+1642|sci|Pascal invente une machine à calculer, la pascaline|Pascaline
+1752|sci|Franklin fait voler un cerf-volant sous l'orage|Benjamin Franklin
+1769|sci|James Watt fait breveter sa machine à vapeur|James Watt
+1781|sci|Herschel découvre la planète Uranus|Uranus (planète)
+1789|sci|Lavoisier publie son Traité élémentaire de chimie|Antoine Lavoisier
+1800|sci|Volta invente la pile électrique|Pile voltaïque
+1816|sci|Laennec invente le stéthoscope|Stéthoscope
+1822|sci|Champollion déchiffre les hiéroglyphes|Jean-François Champollion
+1829|sci|Louis Braille publie son écriture pour les aveugles|Braille
+1846|sci|Découverte de la planète Neptune|Neptune (planète)
+1865|sci|Mendel présente ses lois de l'hérédité|Lois de Mendel
+1869|sci|Mendeleïev présente son tableau périodique des éléments|Tableau périodique des éléments
+1886|sci|Benz fait breveter la première automobile à essence|Benz Patent-Motorwagen
+1898|sci|Pierre et Marie Curie découvrent le radium|Radium
+1901|sci|Marconi envoie un message radio à travers l'Atlantique|Guglielmo Marconi
+1909|sci|Blériot traverse la Manche en avion|Louis Blériot
+1927|sci|Lindbergh traverse l'Atlantique en avion sans escale|Charles Lindbergh
+1946|sci|L'ENIAC, l'un des premiers ordinateurs, est présenté au public|ENIAC
+1967|sci|Première greffe du cœur, par Christiaan Barnard|Christiaan Barnard
+1969|sci|Premier vol du Concorde|Concorde
+1978|sci|Naissance du premier « bébé éprouvette »|Louise Brown
+1981|sci|Le TGV entre en service entre Paris et Lyon|TGV
+1983|sci|L'Institut Pasteur découvre le virus du sida|Virus de l'immunodéficience humaine
+1990|sci|Lancement du télescope spatial Hubble|Télescope spatial Hubble
+1996|sci|Naissance de la brebis Dolly, premier mammifère cloné|Dolly (brebis)
+1998|sci|Création de Google|Google
+2003|sci|Fin du séquençage du génome humain|Projet génome humain
+2004|sci|Création de Facebook|Facebook
+2012|sci|Découverte du boson de Higgs|Boson de Higgs
+-447|arts|Début de la construction du Parthénon à Athènes|Parthénon
+1532|arts|Rabelais publie Pantagruel|Pantagruel
+1580|arts|Montaigne publie ses Essais|Essais (Montaigne)
+1637|arts|Corneille fait jouer Le Cid|Le Cid
+1637|arts|Descartes publie le Discours de la méthode|Discours de la méthode
+1677|arts|Racine fait jouer Phèdre|Phèdre (Racine)
+1759|arts|Voltaire publie Candide|Candide
+1762|arts|Rousseau publie Du contrat social|Du contrat social
+1784|arts|Beaumarchais fait jouer Le Mariage de Figaro|Le Mariage de Figaro
+1830|arts|La bataille d'Hernani éclate au théâtre|Bataille d'Hernani
+1844|arts|Alexandre Dumas publie Les Trois Mousquetaires|Les Trois Mousquetaires
+1857|arts|Baudelaire publie Les Fleurs du mal|Les Fleurs du mal
+1863|arts|Manet expose Le Déjeuner sur l'herbe|Le Déjeuner sur l'herbe
+1865|arts|Jules Verne publie De la Terre à la Lune|De la Terre à la Lune
+1885|arts|Zola publie Germinal|Germinal (roman)
+1889|arts|Van Gogh peint La Nuit étoilée|La Nuit étoilée
+1893|arts|Munch peint Le Cri|Le Cri
+1907|arts|Picasso peint Les Demoiselles d'Avignon|Les Demoiselles d'Avignon
+1913|arts|Proust publie Du côté de chez Swann|Du côté de chez Swann
+1913|arts|Création du Sacre du printemps de Stravinsky|Le Sacre du printemps
+1924|arts|Premiers Jeux olympiques d'hiver, à Chamonix|Jeux olympiques d'hiver de 1924
+1927|arts|Sortie du Chanteur de jazz, premier film parlant|Le Chanteur de jazz
+1929|arts|Première aventure de Tintin|Tintin
+1942|arts|Camus publie L'Étranger|L'Étranger
+1959|arts|Première parution d'Astérix|Astérix
+1962|arts|Les Beatles sortent leur premier disque, Love Me Do|Love Me Do
+1977|arts|Ouverture du Centre Pompidou à Paris|Centre Pompidou
+1977|arts|Sortie du premier film Star Wars|Star Wars, épisode IV : Un nouvel espoir
+1997|arts|Parution du premier Harry Potter|Harry Potter à l'école des sorciers
+1998|arts|La France gagne sa première Coupe du monde de football|Coupe du monde de football 1998
+`.trim().split('\n').map((l,id)=>{const [y,c,t,w]=l.split('|');return{id,y:parseInt(y.replace('~','')),approx:y[0]==='~',c,t,w}});
+const CAT={fr:['Histoire de France',220],monde:['Monde',265],sci:['Sciences',150],arts:['Arts et sport',330]};
+const KEY='frise-v1',BEST='frise-best-v1',STATS='frise-stats-v1',MAXC=25,LIVES=3;
+const $=id=>document.getElementById(id);
+let S=null;
+
+const yearTxt=e=>(e.approx?'<small>vers </small>':'')+(e.y<0?(-e.y)+'<small> av. J.-C.</small>':e.y);
+const yearPlain=e=>(e.approx?'vers ':'')+(e.y<0?(-e.y)+' av. J.-C.':e.y);
+// Wikipedia's search jumps straight to the article when the title matches, and lists results otherwise
+const wiki=e=>'https://fr.wikipedia.org/w/index.php?title=Sp%C3%A9cial:Recherche&go=Go&search='+encodeURIComponent(e.w||e.t);
+const wikiLink=e=>'<a class="wk" href="'+wiki(e)+'" target="_blank" rel="noopener" aria-label="Wikipédia : '+e.t.replace(/"/g,'')+'">Wikipédia ↗</a>';
+function stats(){try{return JSON.parse(localStorage.getItem(STATS))||{}}catch(e){return{}}}
+function weight(id,st){const s=st[id];if(!s)return 2;return s.miss>s.ok?4:s.miss?3:1}
+// weighted draw without replacement: missed cards come back more often
+function drawDeck(pool,n){
+  const st=stats(),items=pool.map(e=>({e,k:Math.pow(Math.random(),1/weight(e.id,st))}));
+  return items.sort((a,b)=>b.k-a.k).slice(0,n).map(x=>x.e.id);
+}
+
+function newGame(){
+  const th=$('theme').value,pool=DATA.filter(e=>th==='all'||e.c===th);
+  const deck=drawDeck(pool,Math.min(MAXC+1,pool.length));
+  S={th,deck,line:[deck[0]],k:1,ok:0,miss:[],lives:LIVES,moves:0,won:false,phase:'place',last:null};
+  save();render();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.deck&&!s.won&&s.deck.every(i=>DATA[i]))return s}catch(e){}return null}
+function record(id,good){const st=stats(),s=st[id]||(st[id]={ok:0,miss:0});good?s.ok++:s.miss++;try{localStorage.setItem(STATS,JSON.stringify(st))}catch(e){}}
+
+function cardHTML(e,cls){
+  return '<div class="card '+(cls||'')+'" style="--h:'+CAT[e.c][1]+'"><div class="y">'+yearTxt(e)+'</div><div class="t">'+e.t+'</div><div class="foot"><span class="cat">'+CAT[e.c][0]+'</span>'+wikiLink(e)+'</div></div>';
+}
+function render(){
+  $('theme').value=S.th;
+  $('sc').textContent=S.ok;$('nb').textContent=S.k-1;$('max').textContent=S.deck.length-1;
+  $('lives').textContent='♥'.repeat(S.lives)+'♡'.repeat(LIVES-S.lives);
+  const placing=S.phase==='place'&&!S.won&&S.k<S.deck.length,cur=DATA[S.deck[S.k]];
+  if(placing){
+    $('cur').innerHTML='<div class="card big" style="--h:'+CAT[cur.c][1]+'"><div class="y">?</div><div class="t">'+cur.t+'</div><div class="cat">'+CAT[cur.c][0]+'</div></div>';
+    $('lbl').textContent='À placer';
+    if(!S.last){$('msg').className='msg';$('msg').textContent='Touchez l\'emplacement de la frise où cet événement se place.'}
+    $('next').hidden=true;
+  }else{$('cur').innerHTML='';$('lbl').textContent='Résultat';$('next').hidden=S.won}
+  const line=$('line');line.className='line'+(placing?'':' off');
+  let h='';
+  S.line.forEach((id,i)=>{
+    h+='<button class="slot" data-i="'+i+'" aria-label="Placer avant '+DATA[id].t.replace(/"/g,'')+'">+</button>';
+    h+=cardHTML(DATA[id],(S.miss.includes(id)?'miss ':'')+(id===S.last&&S.phase==='shown'?'new':''));
+  });
+  h+='<button class="slot" data-i="'+S.line.length+'" aria-label="Placer après le dernier événement">+</button>';
+  line.innerHTML=h;
+}
+function correctIndex(e){let i=0;while(i<S.line.length&&DATA[S.line[i]].y<=e.y)i++;return i}
+
+function place(i){
+  if(S.phase!=='place'||S.won)return;
+  const id=S.deck[S.k],e=DATA[id],ys=S.line.map(x=>DATA[x].y);
+  const good=(i===0||ys[i-1]<=e.y)&&(i===S.line.length||e.y<=ys[i]);
+  S.moves++;record(id,good);
+  if(good){S.line.splice(i,0,id);S.ok++}
+  else{S.line.splice(correctIndex(e),0,id);S.miss.push(id);S.lives--}
+  S.k++;S.last=id;S.phase='shown';
+  $('msg').className='msg '+(good?'good':'bad');
+  $('msg').innerHTML=(good?'Exact ! ':'Raté : ')+e.t+', '+yearPlain(e)+'. '+wikiLink(e);
+  const over=S.lives===0||S.k>=S.deck.length;
+  save();render();
+  const n=document.querySelector('.card.new');if(n)n.scrollIntoView({block:'nearest',behavior:'smooth'});
+  if(over)setTimeout(end,900);else $('next').focus();
+}
+function nextCard(){if(S.phase!=='shown')return;S.phase='place';S.last=null;save();render();window.scrollTo({top:0,behavior:'smooth'})}
+function end(){
+  S.won=true;save();render();
+  let best={};try{best=JSON.parse(localStorage.getItem(BEST))||{}}catch(e){}
+  const rec=best[S.th]===undefined||S.ok>best[S.th];
+  if(rec){best[S.th]=S.ok;try{localStorage.setItem(BEST,JSON.stringify(best))}catch(e){}}
+  $('endH').textContent=S.lives?'Frise complète !':'Partie terminée';
+  $('endT').textContent=S.ok+' bonne'+(S.ok>1?'s':'')+' réponse'+(S.ok>1?'s':'')+' sur '+(S.k-1)+' cartes. '+(rec?'Nouveau record pour ce thème !':'Record pour ce thème : '+best[S.th]+'.')+' La frise reste affichée pour la relire.';
+  $('end').showModal();
+}
+
+$('line').addEventListener('click',e=>{const s=e.target.closest('.slot');if(s)place(+s.dataset.i)});
+$('next').onclick=nextCard;
+$('new').onclick=newGame;
+$('theme').onchange=newGame;
+$('again').onclick=()=>{$('end').close();newGame()};
+
+S=load();
+if(S){render();if(S.phase==='shown'){const e=DATA[S.last];$('msg').innerHTML=e.t+', '+yearPlain(e)+'. '+wikiLink(e)}}else newGame();
+</script>
+</body>
+</html>
