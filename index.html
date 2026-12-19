@@ -29,6 +29,9 @@ a.game:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .k.r{color:var(--red)}
 .k b{position:absolute;inset:34% 0 0;display:grid;place-items:center;font-size:30px}
 .k.d{background:var(--bk) repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 3px,transparent 3px 7px);border:3px solid #fff8f0}
+.maze{display:grid;grid-template-columns:repeat(4,22px);gap:3px;height:96px;align-content:end;margin:0 0 12px}
+.maze i{font:700 11px/22px Inter,sans-serif;font-style:normal;text-align:center;background:var(--card);color:var(--blk);border-radius:4px}
+.maze i.g{background:var(--gold)}.maze i.e{box-shadow:0 0 0 2px var(--red) inset}
 h2{font:700 26px/1.1 'Libre Baskerville',Georgia,serif;margin:0}
 .game p{margin:0;opacity:.85}
 .st{margin-top:8px;font-weight:600;font-size:14px;color:var(--gold);min-height:21px}
@@ -61,6 +64,17 @@ h2{font:700 26px/1.1 'Libre Baskerville',Georgia,serif;margin:0}
       <h2>Spider</h2>
       <p>Deux jeux, dix colonnes : formez huit suites du Roi à l'As. Une, deux ou quatre couleurs.</p>
       <div class="st" data-key="solitaire-spider-v1"></div>
+    </a>
+    <a class="game" href="labyrinthe.html">
+      <div class="maze" aria-hidden="true">
+        <i class="g">3</i><i>8</i><i>4</i><i>12</i>
+        <i class="g">6</i><i class="g">9</i><i>7</i><i>15</i>
+        <i>11</i><i class="g">12</i><i class="g">15</i><i>14</i>
+        <i>5</i><i>13</i><i class="g">18</i><i class="g e">21</i>
+      </div>
+      <h2>Labyrinthe</h2>
+      <p>Une grille de nombres : trouvez le chemin du départ à l'arrivée en suivant la règle (+3, −4…).</p>
+      <div class="st" data-key="labyrinthe-v1"></div>
     </a>
   </nav>
 </div>

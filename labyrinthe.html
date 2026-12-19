@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Labyrinthe">
+<title>Labyrinthe des nombres</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--felt:light-dark(#1f7047,#123f2a);--felt2:light-dark(#145232,#0a2619);--ink:#f4f8f2;--card:#fffdf7;--red:#c41f2b;--blk:#18181a;--gold:#f2c14e;--line:rgba(255,255,255,.28)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--felt2)}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse 120% 80% at 50% 20%,var(--felt),var(--felt2));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left))}
+.wrap{max-width:1000px;margin:0 auto}
+button,a.btn,select{font:600 15px/1 Inter,system-ui,sans-serif;color:var(--ink);background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+select{appearance:none;padding-right:30px;background:rgba(0,0,0,.24) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23f4f8f2' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center}
+select option{color:#18181a}
+button:active,a.btn:active{background:rgba(0,0,0,.4)}
+button:focus-visible,a.btn:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 0 10px}
+h1{font:700 30px/1.05 'Libre Baskerville',Georgia,serif;margin:0;letter-spacing:-.01em}
+h1 small{display:block;font:400 13px/1.4 Inter,sans-serif;opacity:.75;margin-top:4px}
+.stats{display:flex;gap:16px;font-variant-numeric:tabular-nums;opacity:.9;margin-right:auto}
+.stats b{font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:10px}
+.opts label{font-size:14px;opacity:.85}
+.rule{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:10px 16px;margin-bottom:12px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:14px}
+.rule b{font:700 22px/1.2 'Libre Baskerville',Georgia,serif;color:var(--gold)}
+.rule span{opacity:.85;font-size:14px}
+.board{--n:8;width:min(100%,calc(100svh - 250px));min-width:min(100%,300px);margin:0 auto 24px;aspect-ratio:1;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:clamp(2px,.8cqi,6px);container-type:inline-size;touch-action:none}
+.c{all:unset;box-sizing:border-box;display:grid;place-items:center;position:relative;border-radius:clamp(4px,1.4cqi,10px);background:var(--card);color:var(--blk);font:700 calc(100cqi / var(--n) * .36)/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer;transition:background .12s,transform .12s}
+.c:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.c.p{background:var(--gold)}
+.c.cur{box-shadow:0 0 0 3px var(--blk) inset,0 0 0 2px var(--gold);transform:scale(1.04);z-index:1}
+.c.end{box-shadow:0 0 0 3px var(--red) inset}
+.c.end.cur{box-shadow:0 0 0 3px var(--blk) inset,0 0 0 2px var(--gold)}
+.c.start::after,.c.end::after{position:absolute;top:6%;left:0;right:0;text-align:center;font:600 calc(100cqi / var(--n) * .13)/1 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;opacity:.7}
+.c.start::after{content:'Départ'}
+.c.end::after{content:'Arrivée';color:var(--red);opacity:1}
+.c.bad{animation:bad .4s}
+.c.hint{animation:hint 1s 2}
+@keyframes bad{0%,100%{transform:none;background:var(--card)}20%,60%{transform:translateX(-6%);background:#f3b3b7}40%,80%{transform:translateX(6%);background:#f3b3b7}}
+@keyframes hint{50%{background:#9fe0b8;transform:scale(1.08)}}
+.msg{min-height:22px;text-align:center;font-size:14px;opacity:.9;margin:-4px 0 8px}
+dialog{border:1px solid var(--line);border-radius:18px;background:#123f2a;color:var(--ink);padding:24px 26px;max-width:min(420px,90vw);text-align:center}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{font:700 28px/1.1 'Libre Baskerville',Georgia,serif;margin:0 0 10px;color:var(--gold)}
+dialog p{margin:0 0 18px}
+details{margin:0 0 12px;font-size:14px;opacity:.9}
+summary{cursor:pointer;font-weight:600}
+details p{margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Labyrinthe<small>des nombres</small></h1>
+  <div class="stats"><span>Pas <b id="st">0</b>/<b id="len">0</b></span><span>Erreurs <b id="er">0</b></span><span>Temps <b id="tm">0:00</b></span></div>
+  <div class="ctl">
+    <a class="btn" href="index.html">Menu</a>
+    <button id="undo">Annuler</button>
+    <button id="hintb">Indice</button>
+    <button id="new">Nouvelle partie</button>
+  </div>
+</header>
+<div class="opts">
+  <label for="size">Taille</label>
+  <select id="size">
+    <option value="6">6 × 6 · facile</option>
+    <option value="8" selected>8 × 8 · moyen</option>
+    <option value="10">10 × 10 · difficile</option>
+    <option value="12">12 × 12 · expert</option>
+  </select>
+  <label for="kind">Règle</label>
+  <select id="kind">
+    <option value="any">Au hasard</option>
+    <option value="plus">Addition</option>
+    <option value="minus">Soustraction</option>
+    <option value="alt">Alternée (+ puis −)</option>
+    <option value="cycle">Cycle +1, +2, +3, +4</option>
+  </select>
+</div>
+<div class="rule"><b id="ruleT"></b><span id="ruleD"></span></div>
+<details><summary>Comment jouer</summary>
+<p>Partez de la case <b>Départ</b> et rejoignez la case <b>Arrivée</b> en passant d'une case à sa voisine (haut, bas, gauche, droite). Chaque nouvelle case doit respecter la règle. Attention aux impasses : certaines cases respectent la règle mais ne mènent nulle part. Touchez une case déjà parcourue, ou « Annuler », pour revenir en arrière. Vous pouvez aussi glisser le doigt.</p>
+</details>
+<div class="msg" id="msg" aria-live="polite"></div>
+<div class="board" id="board" role="grid" aria-label="Grille"></div>
+</div>
+<dialog id="win"><h2>Bravo !</h2><p id="winT"></p><button id="again">Nouvelle partie</button></dialog>
+<script>
+const KEY='labyrinthe-v1',BEST='labyrinthe-best-v1';
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+let S=null,timer=null;
+
+function makeRule(kind){
+  if(kind==='any')kind=pick(['plus','minus','alt','cycle']);
+  if(kind==='plus'){const n=pick([2,3,4,5,6,7,9]);return{kind,n,t:'+'+n,d:'Ajoutez '+n+' à chaque pas.'}}
+  if(kind==='minus'){const n=pick([2,3,4,5,6]);return{kind,n,t:'−'+n,d:'Retirez '+n+' à chaque pas.'}}
+  if(kind==='alt'){const a=3+rnd(7),b=1+rnd(a-1);return{kind,a,b,n:a,t:'+'+a+' puis −'+b,d:'Ajoutez '+a+', puis retirez '+b+', en alternance.'}}
+  return{kind:'cycle',n:3,t:'+1, +2, +3, +4',d:'Ajoutez 1, puis 2, puis 3, puis 4, et recommencez à 1.'};
+}
+// value of the cell after the one at path index i holding v
+function next(r,v,i){
+  switch(r.kind){
+    case 'plus':return v+r.n;
+    case 'minus':return v-r.n;
+    case 'alt':return i%2?v-r.b:v+r.a;
+    default:return v+(i%4)+1;
+  }
+}
+
+function genPath(N,L){
+  const nb=c=>{const x=c%N,y=(c/N)|0,o=[];if(x)o.push(c-1);if(x<N-1)o.push(c+1);if(y)o.push(c-N);if(y<N-1)o.push(c+N);return o};
+  for(let t=0;t<200;t++){
+    const start=rnd(N*N),path=[start],used=new Set(path);let budget=20000;
+    const dfs=()=>{
+      if(path.length===L)return true;
+      if(--budget<0)return false;
+      const o=nb(path[path.length-1]).filter(c=>!used.has(c)).sort(()=>Math.random()-.5);
+      for(const c of o){path.push(c);used.add(c);if(dfs())return true;path.pop();used.delete(c)}
+      return false;
+    };
+    if(dfs())return{path,nb};
+  }
+  return null;
+}
+
+function newGame(){
+  const N=+$('size').value,L=Math.round(N*N*.4),rule=makeRule($('kind').value);
+  const g=genPath(N,L);if(!g)return newGame();
+  const {path,nb}=g;
+  let v0=1+rnd(30);
+  if(rule.kind==='minus')v0=(L-1)*rule.n+1+rnd(30);
+  const val=new Array(N*N).fill(null);
+  path.forEach((c,i)=>{val[c]=i?next(rule,val[path[i-1]],i-1):v0});
+  const onPath=new Set(path),pv=path.map(c=>val[c]);
+  // traps: neighbours of the path that also follow the rule, but lead nowhere
+  path.slice(0,-1).forEach((c,i)=>{
+    if(Math.random()<.55){const o=nb(c).filter(x=>!onPath.has(x)&&val[x]===null);if(o.length)val[pick(o)]=next(rule,val[c],i)}
+  });
+  // decoys: plausible numbers close to the path's values
+  for(let c=0;c<N*N;c++)if(val[c]===null){
+    let v;do{v=pick(pv)+(rnd(6*rule.n+1)-3*rule.n)}while(v<1);
+    val[c]=v;
+  }
+  S={N,rule,val,sol:path,path:[path[0]],end:path[L-1],errors:0,hints:0,moves:0,elapsed:0,won:false};
+  save();render();startTimer();$('msg').textContent='';
+}
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.val&&!s.won)return s}catch(e){}return null}
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function startTimer(){
+  clearInterval(timer);
+  timer=setInterval(()=>{if(S&&!S.won&&!document.hidden){S.elapsed++;$('tm').textContent=fmt(S.elapsed);if(S.elapsed%5===0)save()}},1000);
+}
+
+function render(){
+  const b=$('board');b.style.setProperty('--n',S.N);
+  if(b.children.length!==S.N*S.N){
+    b.innerHTML='';
+    for(let c=0;c<S.N*S.N;c++){const e=document.createElement('button');e.className='c';e.dataset.c=c;b.appendChild(e)}
+  }
+  const inPath=new Set(S.path),cur=S.path[S.path.length-1];
+  [...b.children].forEach((e,c)=>{
+    e.textContent=S.val[c];
+    e.className='c'+(inPath.has(c)?' p':'')+(c===cur?' cur':'')+(c===S.sol[0]?' start':'')+(c===S.end?' end':'');
+    e.setAttribute('aria-label',S.val[c]+(c===S.sol[0]?', départ':'')+(c===S.end?', arrivée':'')+(inPath.has(c)?', parcourue':''));
+  });
+  $('ruleT').textContent='Règle : '+S.rule.t;$('ruleD').textContent=S.rule.d;
+  $('st').textContent=S.path.length-1;$('len').textContent=S.sol.length-1;
+  $('er').textContent=S.errors;$('tm').textContent=fmt(S.elapsed);
+  $('size').value=S.N;
+}
+
+function flash(c,cls){const e=$('board').children[c];e.classList.remove(cls);void e.offsetWidth;e.classList.add(cls)}
+function adjacent(a,b){const N=S.N;return Math.abs(a-b)===N||(Math.abs(a-b)===1&&((a/N)|0)===((b/N)|0))}
+
+// returns true if the move was accepted
+function tryCell(c,fromDrag){
+  if(S.won)return false;
+  const i=S.path.indexOf(c);
+  if(i>=0){
+    if(fromDrag&&i!==S.path.length-2)return false;
+    if(i<S.path.length-1){S.path.length=i+1;S.moves++;save();render()}
+    return true;
+  }
+  const cur=S.path[S.path.length-1];
+  if(!adjacent(cur,c)){if(!fromDrag)$('msg').textContent='Choisissez une case voisine de la case en cours.';return false}
+  if(S.val[c]!==next(S.rule,S.val[cur],S.path.length-1)){
+    S.errors++;flash(c,'bad');$('msg').textContent='Après '+S.val[cur]+', ce n\'est pas '+S.val[c]+'.';save();render();return false;
+  }
+  S.path.push(c);S.moves++;$('msg').textContent='';
+  if(c===S.end)return win(),true;
+  save();render();return true;
+}
+
+function win(){
+  S.won=true;save();render();
+  let best={};try{best=JSON.parse(localStorage.getItem(BEST))||{}}catch(e){}
+  const k=S.N,rec=!best[k]||S.elapsed<best[k];
+  if(rec){best[k]=S.elapsed;try{localStorage.setItem(BEST,JSON.stringify(best))}catch(e){}}
+  $('winT').textContent=(S.path.length-1)+' pas en '+fmt(S.elapsed)+', '+S.errors+' erreur'+(S.errors>1?'s':'')+(S.hints?', '+S.hints+' indice'+(S.hints>1?'s':''):'')+'. '+(rec?'Nouveau record en '+k+' × '+k+' !':'Record en '+k+' × '+k+' : '+fmt(best[k])+'.');
+  $('win').showModal();
+}
+
+function hint(){
+  if(S.won)return;
+  let k=0;while(k<S.path.length&&S.path[k]===S.sol[k])k++;
+  S.hints++;save();
+  if(k===S.path.length){flash(S.sol[k],'hint');$('msg').textContent='Essayez cette case.'}
+  else{flash(S.sol[k-1],'hint');$('msg').textContent='Impasse : revenez à cette case.'}
+}
+
+// pointer: tap or slide over cells
+let drag=null;
+const board=$('board');
+board.addEventListener('pointerdown',e=>{
+  const t=e.target.closest('.c');if(!t)return;
+  e.preventDefault();drag={last:+t.dataset.c,moved:false};
+  tryCell(+t.dataset.c,false);
+});
+board.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('.c');
+  if(!t)return;const c=+t.dataset.c;
+  if(c===drag.last)return;
+  drag.last=c;
+  if(S.path[S.path.length-1]!==c)tryCell(c,true);
+});
+addEventListener('pointerup',()=>drag=null);
+addEventListener('pointercancel',()=>drag=null);
+board.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.c')){e.preventDefault();tryCell(+e.target.dataset.c,false)}});
+
+$('undo').onclick=()=>{if(!S.won&&S.path.length>1){S.path.pop();S.moves++;save();render()}};
+$('hintb').onclick=hint;
+$('new').onclick=newGame;
+$('again').onclick=()=>{$('win').close();newGame()};
+$('size').onchange=newGame;
+$('kind').onchange=newGame;
+
+S=load();
+if(S){render();startTimer()}else newGame();
+</script>
+</body>
+</html>
