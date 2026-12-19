@@ -16,10 +16,10 @@
 *{box-sizing:border-box;min-width:0}
 html{background:var(--felt2)}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse 120% 80% at 50% 20%,var(--felt),var(--felt2));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left))}
-.wrap{max-width:760px;margin:0 auto;padding:clamp(28px,8vh,72px) 0 32px}
+.wrap{max-width:1500px;margin:0 auto;padding:clamp(24px,6vh,64px) 0 32px}
 h1{font:700 clamp(36px,7vw,52px)/1.05 'Libre Baskerville',Georgia,serif;margin:0 0 8px;letter-spacing:-.01em}
 .sub{margin:0 0 32px;opacity:.8}
-.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
 a.game{display:flex;flex-direction:column;gap:6px;color:var(--ink);text-decoration:none;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:18px;padding:20px 22px 22px;transition:background .15s,transform .15s}
 a.game:hover{background:rgba(0,0,0,.3)}
 a.game:active{transform:scale(.98)}
@@ -36,6 +36,9 @@ a.game:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .ana div{display:flex;gap:4px}
 .ana i{width:26px;height:32px;display:grid;place-items:center;font:700 16px/1 'Libre Baskerville',Georgia,serif;font-style:normal;background:var(--card);color:var(--blk);border-radius:5px}
 .ana i.g{background:var(--gold)}
+.opp{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;align-content:end;gap:5px;height:96px;margin:0 0 12px}
+.opp i{font:600 13px/1 Inter,sans-serif;font-style:normal;padding:9px 10px;border-radius:7px;background:var(--card);color:var(--blk);text-align:center}
+.opp i[style]{background:hsl(var(--h) 70% 80%)}
 h2{font:700 26px/1.1 'Libre Baskerville',Georgia,serif;margin:0}
 .game p{margin:0;opacity:.85}
 .st{margin-top:8px;font-weight:600;font-size:14px;color:var(--gold);min-height:21px}
@@ -88,6 +91,15 @@ h2{font:700 26px/1.1 'Libre Baskerville',Georgia,serif;margin:0}
       <h2>Anagrammes</h2>
       <p>Un mot et une définition : mélangez ses lettres pour trouver le mot qui correspond.</p>
       <div class="st" data-key="anagrammes-v1"></div>
+    </a>
+    <a class="game" href="contraires.html">
+      <div class="opp" aria-hidden="true">
+        <i style="--h:42">chaud</i><i>lent</i><i style="--h:180">jour</i>
+        <i>vide</i><i style="--h:180">nuit</i><i style="--h:42">froid</i>
+      </div>
+      <h2>Contraires</h2>
+      <p>Des mots en vrac (de 20 à 50) : reliez-les deux à deux pour former des paires de contraires.</p>
+      <div class="st" data-key="contraires-v1"></div>
     </a>
   </nav>
 </div>
