@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spider">
+<title>Solitaire Spider</title>
+<meta name="claude:search" content="Jeu de solitaire Spider jouable au doigt sur iPad, iPhone ou ordinateur. Deux jeux de cartes, dix colonnes, une, deux ou quatre couleurs. On glisse les suites ou on les touche pour les envoyer à la meilleure place, avec annulation, score, compteur de coups et chronomètre. Tapis de feutre vert et cartes classiques.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--felt:light-dark(#1f7047,#123f2a);--felt2:light-dark(#145232,#0a2619);--ink:#f4f8f2;--card:#fffdf7;--red:#c41f2b;--blk:#18181a;--back:#1f4f8a;--gold:#f2c14e;--line:rgba(255,255,255,.28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--felt2)}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse 120% 80% at 50% 20%,var(--felt),var(--felt2));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left))}
+.wrap{max-width:1100px;margin:0 auto}
+button,a.btn{font:600 15px/1 Inter,system-ui,sans-serif;color:var(--ink);background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button:active,a.btn:active{background:rgba(0,0,0,.4)}button:disabled{opacity:.4}
+button:focus-visible,a.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 0 12px}
+h1{font:700 32px/1.05 'Libre Baskerville',Georgia,serif;margin:0;letter-spacing:-.01em}
+h1 small{display:block;font:400 13px/1.4 Inter,sans-serif;opacity:.75;margin-top:4px}
+.stats{display:flex;gap:16px;font-variant-numeric:tabular-nums;opacity:.9;margin-right:auto}
+.stats b{font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<div class="wrap">
+<header>
+  <h1>Solitaire<small>Spider</small></h1>
+  <div class="stats"><span>Score <b id="sc">500</b></span><span>Coups <b id="mv">0</b></span><span>Temps <b id="tm">0:00</b></span></div>
+  <div class="ctl">
+    <button id="undo">Annuler</button>
+    <button id="mode">Couleurs : 1</button>
+    <button id="new">Nouvelle partie</button>
+    <a class="btn" href="index.html">Menu</a>
+  </div>
+</header>
+
+<style>
+#board{position:relative;touch-action:none;margin-bottom:12px}
+.slot{position:absolute;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.09);border:2px solid var(--line);display:grid;place-items:center;color:rgba(255,255,255,.35);font:700 calc(var(--cw)*.36) 'Libre Baskerville',serif}
+.slot.f{border-style:dashed;opacity:.6}
+.c{position:absolute;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.09);background:var(--card);color:var(--blk);box-shadow:0 1px 2px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.08);transition:left .16s ease,top .16s ease;font-family:'Libre Baskerville',Georgia,serif;cursor:pointer;will-change:left,top}
+.c.r{color:var(--red)}
+.c .t{display:flex;justify-content:space-between;align-items:baseline;padding:5% 8% 0;font-weight:700;font-size:calc(var(--cw)*.27);line-height:1}
+.c .t i{font-style:normal;font-size:.9em}
+.c .m{position:absolute;inset:28% 0 0;display:grid;place-items:center;font-size:calc(var(--cw)*.55);line-height:1}
+.c.d{background:var(--back) repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 3px,transparent 3px 8px);border:calc(var(--cw)*.05) solid #fff8f0}
+.c.d>*{display:none}
+.c.drag{transition:none;box-shadow:0 10px 22px rgba(0,0,0,.45)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:rgba(0,0,0,.78);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:1500;max-width:calc(100vw - 32px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div id="board"><div id="slots"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<style>
+details{margin:8px 0 28px;max-width:70ch;background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details p{margin:8px 0 0;opacity:.92}
+</style>
+<details>
+  <summary>Comment jouer</summary>
+  <p>Le but : former huit suites complètes du Roi à l'As dans la même couleur. Chaque suite complète quitte le jeu toute seule et rejoint les cases en haut à gauche.</p>
+  <p>Dans les dix colonnes, on pose une carte sur une carte de valeur immédiatement supérieure, quelle que soit sa couleur (un 6 sur n'importe quel 7). On ne peut déplacer plusieurs cartes ensemble que si elles forment une suite décroissante de la même couleur. N'importe quelle carte ou suite peut aller dans une colonne vide.</p>
+  <p>Touchez la pioche (en haut à droite) pour distribuer une carte sur chaque colonne. Toutes les colonnes doivent contenir au moins une carte pour distribuer.</p>
+  <p>Touchez une carte pour l'envoyer automatiquement à la meilleure place, ou faites-la glisser. « Couleurs : 2 » ou « 4 » rend le jeu plus difficile. Score : 500 au départ, −1 par coup, +100 par suite complète.</p>
+</details>
+</div>
+
+<style>
+#win{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.5);z-index:2000;padding:20px}
+#win.on{display:grid}
+#win .box{background:var(--card);color:var(--blk);border-radius:18px;padding:28px 32px;text-align:center;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+#win h2{font:700 36px/1.05 'Libre Baskerville',serif;margin:0 0 8px;color:var(--red)}
+#win p{margin:0 0 18px}
+#win button{background:#1f7047;color:#fff;border:0}
+</style>
+<div id="win"><div class="box"><h2>Bravo !</h2><p id="wtxt"></p><button id="again">Rejouer</button></div></div>
+
+<script>
+{
+const SU=['\u2660\uFE0E','\u2665\uFE0E','\u2666\uFE0E','\u2663\uFE0E'];
+const RK=['','A','2','3','4','5','6','7','8','9','10','V','D','R'];
+const SUITS={1:[0],2:[0,1],4:[0,1,2,3]};
+const NEXT={1:2,2:4,4:1};
+const KEY='solitaire-spider-v1';
+const NC=10;
+const red=s=>s===1||s===2;
+const $=id=>document.getElementById(id);
+const board=$('board'),slots=$('slots');
+let S,hist=[],els=[],cw=80,ch=114,gap=8,ox=0,drag=null,toastT=0;
+
+function deal(n){
+  const ss=SUITS[n]||SUITS[1],d=[];
+  for(let id=0;id<104;id++)d.push({s:ss[Math.floor(id/13)%ss.length],r:id%13+1,u:false,id});
+  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+  const tab=[];
+  for(let c=0;c<NC;c++){const col=d.splice(0,c<4?6:5);col[col.length-1].u=true;tab.push(col)}
+  return {stock:d,found:[],tab,moves:0,time:0,suits:SUITS[n]?n:1,won:false};
+}
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.tab)return v}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function push(){hist.push(JSON.stringify(S));if(hist.length>300)hist.shift()}
+const score=()=>500-S.moves+100*S.found.length;
+
+function makeCards(){
+  for(let id=0;id<104;id++){const e=document.createElement('div');board.appendChild(e);els[id]=e}
+}
+const X=c=>ox+c*(cw+gap);
+const TY=()=>ch+gap*2.4;
+
+function layout(){
+  const W=board.clientWidth;
+  gap=Math.max(3,W*.01);
+  cw=Math.min((W-gap*(NC-1))/NC,105);ch=cw*1.42;
+  ox=(W-(cw*NC+gap*(NC-1)))/2;
+  board.style.setProperty('--cw',cw+'px');board.style.setProperty('--ch',ch+'px');
+}
+function place(k,x,y,z,p,i){
+  const e=els[k.id],key=k.s*100+k.r;
+  if(e._k!==key){e.innerHTML='<div class="t"><span>'+RK[k.r]+'</span><i>'+SU[k.s]+'</i></div><div class="m">'+SU[k.s]+'</div>';e._k=key}
+  e.className='c'+(k.u?(red(k.s)?' r':''):' d');
+  e.style.left=x+'px';e.style.top=y+'px';e.style.zIndex=z;
+  e.dataset.p=p;e.dataset.i=i;
+}
+function render(){
+  layout();
+  let h='';
+  for(let f=0;f<8;f++)h+='<div class="slot f" style="left:'+X(f)+'px;top:0"></div>';
+  h+='<div class="slot" data-p="s" style="left:'+X(NC-1)+'px;top:0"></div>';
+  for(let c=0;c<NC;c++)h+='<div class="slot" style="left:'+X(c)+'px;top:'+TY()+'px"></div>';
+  slots.innerHTML=h;
+  const groups=Math.ceil(S.stock.length/NC);
+  S.stock.forEach((k,i)=>place(k,X(NC-1)-(groups-1-Math.floor(i/NC))*cw*.18,0,1+i,'s',i));
+  S.found.forEach((run,fi)=>run.forEach((k,i)=>place(k,X(fi),0,200+i,'f',i)));
+  const avail=Math.max(ch*2.2,innerHeight-board.offsetTop-TY()-ch-24);
+  let bottom=TY()+ch;
+  S.tab.forEach((col,c)=>{
+    let need=0;for(let i=0;i<col.length-1;i++)need+=col[i].u?ch*.25:ch*.1;
+    const f=need>avail?avail/need:1;
+    let y=TY();
+    col.forEach((k,i)=>{place(k,X(c),y,300+i,'t'+c,i);if(i<col.length-1)y+=(k.u?ch*.25:ch*.1)*f});
+    bottom=Math.max(bottom,y+ch);
+  });
+  board.style.height=bottom+8+'px';
+  stats();
+}
+function fmt(t){return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function stats(){
+  $('sc').textContent=score();$('mv').textContent=S.moves;$('tm').textContent=fmt(S.time);
+  $('undo').disabled=!hist.length;
+  $('mode').textContent='Couleurs : '+S.suits;
+}
+function snap(){window.claude?.hot?.snapshot(()=>({S,hist:hist.slice(-60)}))}
+function after(){
+  if(!S.won&&S.found.length===8){S.won=true;showWin()}
+  save();render();snap();
+}
+function showWin(){
+  $('wtxt').textContent='Partie gagnée en '+S.moves+' coups et '+fmt(S.time)+', score '+score()+'.';
+  $('win').classList.add('on');
+}
+function toast(msg){
+  const t=$('toast');t.textContent=msg;t.classList.add('on');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200);
+}
+function shake(list){list.forEach(e=>e.animate?.([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:220}))}
+
+// cards col[i..] form a face-up, same-suit, descending run
+function isRun(col,i){
+  if(!col[i]?.u)return false;
+  for(let j=i;j<col.length-1;j++)if(!col[j+1].u||col[j+1].s!==col[j].s||col[j+1].r!==col[j].r-1)return false;
+  return true;
+}
+function flipTop(col){if(col.length&&!col[col.length-1].u)col[col.length-1].u=true}
+function collect(c){
+  const col=S.tab[c],i=col.length-13;
+  if(i<0||col[i].r!==13||!isRun(col,i))return;
+  S.found.push(col.splice(i).reverse());
+  flipTop(col);
+}
+function canPlace(cards,t){
+  const col=S.tab[t],top=col[col.length-1];
+  return !top||top.r===cards[0].r+1;
+}
+function tryMove(d,t){
+  if(t===d.c||!canPlace(d.cards,t))return false;
+  push();
+  const src=S.tab[d.c];
+  S.tab[t].push(...src.splice(d.i));
+  flipTop(src);collect(t);
+  S.moves++;after();return true;
+}
+function autoMove(d){
+  const k=d.cards[0],same=[],other=[],empty=[];
+  for(let n=1;n<NC;n++){
+    const c=(d.c+n)%NC,col=S.tab[c],top=col[col.length-1];
+    if(!top){if(d.i>0)empty.push(c)}
+    else if(top.r===k.r+1)(top.s===k.s?same:other).push(c);
+  }
+  for(const t of [...same,...other,...empty])if(tryMove(d,t))return;
+  shake(d.els);
+}
+function dealRow(){
+  if(!S.stock.length)return;
+  if(S.tab.some(c=>!c.length)){toast('Remplissez les colonnes vides avant de distribuer.');shake(S.stock.slice(-NC).map(k=>els[k.id]));return}
+  push();
+  for(let c=0;c<NC;c++){const k=S.stock.pop();k.u=true;S.tab[c].push(k)}
+  for(let c=0;c<NC;c++)collect(c);
+  S.moves++;after();
+}
+function newGame(n){push();S=deal(n);$('win').classList.remove('on');after()}
+
+board.addEventListener('pointerdown',e=>{
+  if(S.won||drag)return;
+  const el=e.target.closest('.c');
+  if(!el){if(e.target.closest('.slot')?.dataset.p==='s')dealRow();return}
+  const p=el.dataset.p,i=+el.dataset.i;
+  if(p==='s'){dealRow();return}
+  if(p[0]!=='t'||el.classList.contains('d'))return;
+  const c=+p.slice(1),col=S.tab[c];
+  if(!isRun(col,i)){shake([el]);return}
+  const cards=col.slice(i),list=cards.map(k=>els[k.id]);
+  drag={c,i,cards,els:list,sx:e.clientX,sy:e.clientY,moved:false,orig:list.map(x=>[parseFloat(x.style.left),parseFloat(x.style.top)])};
+  try{board.setPointerCapture(e.pointerId)}catch(err){}
+});
+board.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
+  if(!drag.moved&&Math.hypot(dx,dy)<8)return;
+  drag.moved=true;
+  drag.els.forEach((x,j)=>{x.classList.add('drag');x.style.left=drag.orig[j][0]+dx+'px';x.style.top=drag.orig[j][1]+dy+'px';x.style.zIndex=1000+j});
+});
+board.addEventListener('pointerup',e=>{
+  if(!drag)return;
+  const d=drag;drag=null;
+  d.els.forEach(x=>x.classList.remove('drag'));
+  if(!d.moved){autoMove(d);return}
+  const cx=d.orig[0][0]+e.clientX-d.sx+cw/2,cy=d.orig[0][1]+e.clientY-d.sy+ch/2;
+  const t=Math.max(0,Math.min(NC-1,Math.round((cx-ox-cw/2)/(cw+gap))));
+  if(!(cy>=TY()-gap&&tryMove(d,t)))render();
+});
+board.addEventListener('pointercancel',()=>{if(drag){drag=null;render()}});
+
+$('undo').onclick=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());$('win').classList.remove('on');save();render();snap()};
+$('new').onclick=()=>newGame(S.suits);
+$('mode').onclick=()=>newGame(NEXT[S.suits]||1);
+$('again').onclick=()=>newGame(S.suits);
+addEventListener('resize',()=>{if(!drag)render()});
+setInterval(()=>{if(S&&S.moves&&!S.won&&!document.hidden){S.time++;$('tm').textContent=fmt(S.time);if(S.time%10===0)save()}},1000);
+
+function start(d){
+  S=d?.S||load()||deal(1);hist=d?.hist||[];
+  makeCards();render();snap();
+  if(S.won)showWin();
+  document.fonts?.ready.then(()=>render());
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

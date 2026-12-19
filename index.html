@@ -5,272 +5,74 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Solitaire">
-<title>Solitaire Klondike</title>
-<meta name="claude:search" content="Jeu de solitaire Klondike jouable au doigt sur iPad, iPhone ou ordinateur. On glisse les cartes ou on les touche pour les envoyer automatiquement à la bonne place, avec annulation, pioche d'une ou trois cartes, compteur de coups et chronomètre. Tapis de feutre vert et cartes classiques, comme le solitaire de Windows.">
+<meta name="apple-mobile-web-app-title" content="Jeux">
+<title>Jeux</title>
+<meta name="claude:search" content="Menu de jeux de solitaire jouables au doigt sur iPad, iPhone ou ordinateur : Klondike, le solitaire classique, et Spider à une, deux ou quatre couleurs.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--felt:light-dark(#1f7047,#123f2a);--felt2:light-dark(#145232,#0a2619);--ink:#f4f8f2;--card:#fffdf7;--red:#c41f2b;--blk:#18181a;--back:#a8232c;--gold:#f2c14e;--line:rgba(255,255,255,.28)}
+:root{color-scheme:light dark;--felt:light-dark(#1f7047,#123f2a);--felt2:light-dark(#145232,#0a2619);--ink:#f4f8f2;--card:#fffdf7;--red:#c41f2b;--blk:#18181a;--gold:#f2c14e;--line:rgba(255,255,255,.28)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--felt2)}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse 120% 80% at 50% 20%,var(--felt),var(--felt2));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left))}
-.wrap{max-width:1100px;margin:0 auto}
-button{font:600 15px/1 Inter,system-ui,sans-serif;color:var(--ink);background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer}
-button:active{background:rgba(0,0,0,.4)}button:disabled{opacity:.4}
-button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse 120% 80% at 50% 20%,var(--felt),var(--felt2));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left))}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(28px,8vh,72px) 0 32px}
+h1{font:700 clamp(36px,7vw,52px)/1.05 'Libre Baskerville',Georgia,serif;margin:0 0 8px;letter-spacing:-.01em}
+.sub{margin:0 0 32px;opacity:.8}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+a.game{display:flex;flex-direction:column;gap:6px;color:var(--ink);text-decoration:none;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:18px;padding:20px 22px 22px;transition:background .15s,transform .15s}
+a.game:hover{background:rgba(0,0,0,.3)}
+a.game:active{transform:scale(.98)}
+a.game:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.fan{position:relative;height:96px;margin:0 0 12px 12px}
+.k{position:absolute;bottom:0;width:58px;height:82px;border-radius:6px;background:var(--card);color:var(--blk);box-shadow:0 2px 6px rgba(0,0,0,.35);font:700 18px/1 'Libre Baskerville',Georgia,serif;padding:6px 7px;transform-origin:50% 120%}
+.k.r{color:var(--red)}
+.k b{position:absolute;inset:34% 0 0;display:grid;place-items:center;font-size:30px}
+.k.d{background:var(--bk) repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 3px,transparent 3px 7px);border:3px solid #fff8f0}
+h2{font:700 26px/1.1 'Libre Baskerville',Georgia,serif;margin:0}
+.game p{margin:0;opacity:.85}
+.st{margin-top:8px;font-weight:600;font-size:14px;color:var(--gold);min-height:21px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<style>
-header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 0 12px}
-h1{font:700 32px/1.05 'Libre Baskerville',Georgia,serif;margin:0;letter-spacing:-.01em}
-h1 small{display:block;font:400 13px/1.4 Inter,sans-serif;opacity:.75;margin-top:4px}
-.stats{display:flex;gap:16px;font-variant-numeric:tabular-nums;opacity:.9;margin-right:auto}
-.stats b{font-weight:600}
-.ctl{display:flex;flex-wrap:wrap;gap:8px}
-#finish{background:var(--gold);color:#3a2a00;border-color:transparent}
-</style>
 <div class="wrap">
-<header>
-  <h1>Solitaire<small>Klondike</small></h1>
-  <div class="stats"><span>Coups <b id="mv">0</b></span><span>Temps <b id="tm">0:00</b></span></div>
-  <div class="ctl">
-    <button id="finish" hidden>Terminer</button>
-    <button id="undo">Annuler</button>
-    <button id="mode">Pioche : 1</button>
-    <button id="new">Nouvelle partie</button>
-  </div>
-</header>
-
-<style>
-#board{position:relative;touch-action:none;margin-bottom:12px}
-.slot{position:absolute;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.09);border:2px solid var(--line);display:grid;place-items:center;color:rgba(255,255,255,.35);font:700 calc(var(--cw)*.36) 'Libre Baskerville',serif}
-.c{position:absolute;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.09);background:var(--card);color:var(--blk);box-shadow:0 1px 2px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.08);transition:left .16s ease,top .16s ease;font-family:'Libre Baskerville',Georgia,serif;cursor:pointer;will-change:left,top}
-.c.r{color:var(--red)}
-.c .t{display:flex;justify-content:space-between;align-items:baseline;padding:5% 8% 0;font-weight:700;font-size:calc(var(--cw)*.27);line-height:1}
-.c .t i{font-style:normal;font-size:.9em}
-.c .m{position:absolute;inset:28% 0 0;display:grid;place-items:center;font-size:calc(var(--cw)*.55);line-height:1}
-.c.d{background:var(--back) repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 3px,transparent 3px 8px);border:calc(var(--cw)*.05) solid #fff8f0}
-.c.d>*{display:none}
-.c.drag{transition:none;box-shadow:0 10px 22px rgba(0,0,0,.45)}
-</style>
-<div id="board"><div id="slots"></div></div>
-
-<style>
-details{margin:8px 0 28px;max-width:70ch;background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
-summary{cursor:pointer;font-weight:600;min-height:28px}
-details p{margin:8px 0 0;opacity:.92}
-</style>
-<details>
-  <summary>Comment jouer</summary>
-  <p>Le but : ranger les 52 cartes dans les quatre cases en haut à droite, une par couleur, de l'As au Roi.</p>
-  <p>Dans les sept colonnes, on empile en ordre décroissant en alternant rouge et noir (un 6 noir sur un 7 rouge). Seul un Roi peut aller dans une colonne vide. On peut déplacer une suite entière de cartes visibles.</p>
-  <p>Touchez la pioche (en haut à gauche) pour retourner des cartes. Touchez une carte pour l'envoyer automatiquement à la meilleure place, ou faites-la glisser. « Pioche : 3 » rend le jeu plus difficile.</p>
-  <p>Sur iPad : dans Safari, bouton Partager puis « Sur l'écran d'accueil » pour l'ouvrir comme une app.</p>
-</details>
+  <h1>Jeux</h1>
+  <p class="sub">Choisissez un jeu.</p>
+  <nav class="games">
+    <a class="game" href="klondike.html">
+      <div class="fan" aria-hidden="true">
+        <div class="k d" style="left:0;--bk:#a8232c;transform:rotate(-12deg)"></div>
+        <div class="k r" style="left:34px;transform:rotate(-4deg)">R<b>&#9829;&#xFE0E;</b></div>
+        <div class="k" style="left:68px;transform:rotate(4deg)">D<b>&#9827;&#xFE0E;</b></div>
+        <div class="k r" style="left:102px;transform:rotate(12deg)">V<b>&#9830;&#xFE0E;</b></div>
+      </div>
+      <h2>Klondike</h2>
+      <p>Le solitaire classique : sept colonnes, rouge sur noir, pioche d'une ou trois cartes.</p>
+      <div class="st" data-key="solitaire-klondike-v1"></div>
+    </a>
+    <a class="game" href="spider.html">
+      <div class="fan" aria-hidden="true">
+        <div class="k d" style="left:0;--bk:#1f4f8a;transform:rotate(-12deg)"></div>
+        <div class="k" style="left:34px;transform:rotate(-4deg)">R<b>&#9824;&#xFE0E;</b></div>
+        <div class="k" style="left:68px;transform:rotate(4deg)">D<b>&#9824;&#xFE0E;</b></div>
+        <div class="k" style="left:102px;transform:rotate(12deg)">V<b>&#9824;&#xFE0E;</b></div>
+      </div>
+      <h2>Spider</h2>
+      <p>Deux jeux, dix colonnes : formez huit suites du Roi à l'As. Une, deux ou quatre couleurs.</p>
+      <div class="st" data-key="solitaire-spider-v1"></div>
+    </a>
+  </nav>
 </div>
-
-<style>
-#win{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.5);z-index:2000;padding:20px}
-#win.on{display:grid}
-#win .box{background:var(--card);color:var(--blk);border-radius:18px;padding:28px 32px;text-align:center;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
-#win h2{font:700 36px/1.05 'Libre Baskerville',serif;margin:0 0 8px;color:var(--red)}
-#win p{margin:0 0 18px}
-#win button{background:#1f7047;color:#fff;border:0}
-</style>
-<div id="win"><div class="box"><h2>Bravo !</h2><p id="wtxt"></p><button id="again">Rejouer</button></div></div>
-
 <script>
-{
-const SU=['\u2660\uFE0E','\u2665\uFE0E','\u2666\uFE0E','\u2663\uFE0E'];
-const RK=['','A','2','3','4','5','6','7','8','9','10','V','D','R'];
-const KEY='solitaire-klondike-v1';
-const red=s=>s===1||s===2;
-const $=id=>document.getElementById(id);
-const board=$('board'),slots=$('slots');
-let S,hist=[],els=[],cw=80,ch=114,gap=8,ox=0,drag=null,busy=false;
-
-function deal(draw3){
-  const d=[];
-  for(let s=0;s<4;s++)for(let r=1;r<=13;r++)d.push({s,r,u:false,id:s*13+r-1});
-  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
-  const tab=[];
-  for(let c=0;c<7;c++){tab.push(d.splice(0,c+1));tab[c][c].u=true}
-  return {stock:d,waste:[],found:[[],[],[],[]],tab,moves:0,time:0,draw3:!!draw3,won:false};
-}
-function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.tab)return v}catch(e){}return null}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function push(){hist.push(JSON.stringify(S));if(hist.length>300)hist.shift()}
-function pile(p){return p==='w'?S.waste:p==='s'?S.stock:p[0]==='f'?S.found[+p[1]]:S.tab[+p[1]]}
-
-function makeCards(){
-  for(let id=0;id<52;id++){
-    const s=Math.floor(id/13),r=id%13+1,e=document.createElement('div');
-    e.innerHTML='<div class="t"><span>'+RK[r]+'</span><i>'+SU[s]+'</i></div><div class="m">'+SU[s]+'</div>';
-    board.appendChild(e);els[id]=e;
-  }
-}
-const X=c=>ox+c*(cw+gap);
-const TY=()=>ch+gap*2.4;
-
-function layout(){
-  const W=board.clientWidth;
-  gap=Math.max(4,W*.014);
-  cw=Math.min((W-gap*6)/7,120);ch=cw*1.42;
-  ox=(W-(cw*7+gap*6))/2;
-  board.style.setProperty('--cw',cw+'px');board.style.setProperty('--ch',ch+'px');
-}
-function place(k,x,y,z,p,i){
-  const e=els[k.id];
-  e.className='c'+(k.u?(red(k.s)?' r':''):' d');
-  e.style.left=x+'px';e.style.top=y+'px';e.style.zIndex=z;
-  e.dataset.p=p;e.dataset.i=i;
-}
-function render(){
-  layout();
-  let h='<div class="slot" data-p="s" style="left:'+X(0)+'px;top:0">'+(S.stock.length?'':'\u21BB')+'</div>';
-  h+='<div class="slot" style="left:'+X(1)+'px;top:0;opacity:.6"></div>';
-  for(let f=0;f<4;f++)h+='<div class="slot" style="left:'+X(3+f)+'px;top:0">A</div>';
-  for(let c=0;c<7;c++)h+='<div class="slot" style="left:'+X(c)+'px;top:'+TY()+'px">R</div>';
-  slots.innerHTML=h;
-  S.stock.forEach((k,i)=>place(k,X(0),0,1+i,'s',i));
-  const n=S.waste.length,start=Math.max(0,n-(S.draw3?3:1));
-  S.waste.forEach((k,i)=>place(k,X(1)+Math.max(0,i-start)*cw*.26,0,100+i,'w',i));
-  S.found.forEach((f,fi)=>f.forEach((k,i)=>place(k,X(3+fi),0,200+i,'f'+fi,i)));
-  const avail=Math.max(ch*2.2,innerHeight-board.offsetTop-TY()-ch-24);
-  let bottom=TY()+ch;
-  S.tab.forEach((col,c)=>{
-    let need=0;for(let i=0;i<col.length-1;i++)need+=col[i].u?ch*.27:ch*.12;
-    const f=need>avail?avail/need:1;
-    let y=TY();
-    col.forEach((k,i)=>{place(k,X(c),y,300+i,'t'+c,i);if(i<col.length-1)y+=(k.u?ch*.27:ch*.12)*f});
-    bottom=Math.max(bottom,y+ch);
+function status(){
+  document.querySelectorAll('.st').forEach(el=>{
+    let s=null;try{s=JSON.parse(localStorage.getItem(el.dataset.key))}catch(e){}
+    el.textContent=s&&s.moves&&!s.won?'Partie en cours · '+s.moves+' coups':'';
   });
-  board.style.height=bottom+8+'px';
-  stats();
 }
-function fmt(t){return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
-function canAuto(){return !S.won&&!S.stock.length&&!S.waste.length&&S.tab.every(c=>c.every(k=>k.u))&&S.tab.some(c=>c.length)}
-function stats(){
-  $('mv').textContent=S.moves;$('tm').textContent=fmt(S.time);
-  $('undo').disabled=!hist.length||busy;
-  $('mode').textContent='Pioche : '+(S.draw3?3:1);
-  $('finish').hidden=!canAuto()||busy;
-}
-function snap(){window.claude?.hot?.snapshot(()=>({S,hist:hist.slice(-60)}))}
-function after(){
-  if(!S.won&&S.found.every(f=>f.length===13)){S.won=true;showWin()}
-  save();render();snap();
-}
-function showWin(){
-  $('wtxt').textContent='Partie gagnée en '+S.moves+' coups et '+fmt(S.time)+'.';
-  $('win').classList.add('on');
-}
-
-function canPlace(cards,t){
-  const k=cards[0];
-  if(t[0]==='f'){
-    if(cards.length>1)return false;
-    const f=S.found[+t[1]],top=f[f.length-1];
-    return top?top.s===k.s&&k.r===top.r+1:k.r===1;
-  }
-  const col=S.tab[+t[1]],top=col[col.length-1];
-  return top?top.u&&red(top.s)!==red(k.s)&&k.r===top.r-1:k.r===13;
-}
-function doMove(p,i,t){
-  const src=pile(p),cards=src.splice(i);
-  pile(t).push(...cards);
-  if(p[0]==='t'&&src.length&&!src[src.length-1].u)src[src.length-1].u=true;
-  S.moves++;
-}
-function tryMove(d,t){
-  if(t===d.p||!canPlace(d.cards,t))return false;
-  push();doMove(d.p,d.i,t);after();return true;
-}
-function autoMove(d){
-  const ts=[];
-  if(d.cards.length===1&&d.p[0]!=='f')for(let f=0;f<4;f++)ts.push('f'+f);
-  for(let c=0;c<7;c++)if(S.tab[c].length)ts.push('t'+c);
-  for(let c=0;c<7;c++)if(!S.tab[c].length)ts.push('t'+c);
-  for(const t of ts)if(tryMove(d,t))return;
-  d.els.forEach(e=>e.animate?.([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:220}));
-}
-function drawStock(){
-  if(!S.stock.length){
-    if(!S.waste.length)return;
-    push();S.stock=S.waste.reverse().map(k=>(k.u=false,k));S.waste=[];S.moves++;after();return;
-  }
-  push();
-  for(let j=0;j<(S.draw3?3:1)&&S.stock.length;j++){const k=S.stock.pop();k.u=true;S.waste.push(k)}
-  S.moves++;after();
-}
-function autoFinish(){
-  if(!canAuto())return;
-  busy=true;push();stats();
-  const step=()=>{
-    for(let c=0;c<7;c++){
-      const col=S.tab[c];if(!col.length)continue;
-      const k=col[col.length-1];
-      for(let f=0;f<4;f++)if(canPlace([k],'f'+f)){doMove('t'+c,col.length-1,'f'+f);after();return setTimeout(step,90)}
-    }
-    busy=false;after();
-  };
-  step();
-}
-function newGame(draw3){push();S=deal(draw3);$('win').classList.remove('on');after()}
-
-board.addEventListener('pointerdown',e=>{
-  if(S.won||busy||drag)return;
-  const el=e.target.closest('.c');
-  if(!el){if(e.target.closest('.slot')?.dataset.p==='s')drawStock();return}
-  const p=el.dataset.p,i=+el.dataset.i;
-  if(p==='s'){drawStock();return}
-  if(el.classList.contains('d'))return;
-  const src=pile(p);
-  if(p!=='w'&&p[0]==='f'&&i!==src.length-1)return;
-  if(p==='w'&&i!==src.length-1)return;
-  const cards=src.slice(i),list=cards.map(k=>els[k.id]);
-  drag={p,i,cards,els:list,sx:e.clientX,sy:e.clientY,moved:false,orig:list.map(x=>[parseFloat(x.style.left),parseFloat(x.style.top)])};
-  try{board.setPointerCapture(e.pointerId)}catch(err){}
-});
-board.addEventListener('pointermove',e=>{
-  if(!drag)return;
-  const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
-  if(!drag.moved&&Math.hypot(dx,dy)<8)return;
-  drag.moved=true;
-  drag.els.forEach((x,j)=>{x.classList.add('drag');x.style.left=drag.orig[j][0]+dx+'px';x.style.top=drag.orig[j][1]+dy+'px';x.style.zIndex=1000+j});
-});
-board.addEventListener('pointerup',e=>{
-  if(!drag)return;
-  const d=drag;drag=null;
-  d.els.forEach(x=>x.classList.remove('drag'));
-  if(!d.moved){autoMove(d);return}
-  const cx=d.orig[0][0]+e.clientX-d.sx+cw/2,cy=d.orig[0][1]+e.clientY-d.sy+ch/2;
-  const col=Math.max(0,Math.min(6,Math.round((cx-ox-cw/2)/(cw+gap))));
-  const t=cy<TY()-gap?(col>=3?'f'+(col-3):null):'t'+col;
-  if(!(t&&tryMove(d,t)))render();
-});
-board.addEventListener('pointercancel',()=>{if(drag){drag=null;render()}});
-
-$('undo').onclick=()=>{if(!hist.length||busy)return;S=JSON.parse(hist.pop());$('win').classList.remove('on');save();render();snap()};
-$('new').onclick=()=>{if(!busy)newGame(S.draw3)};
-$('mode').onclick=()=>{if(!busy)newGame(!S.draw3)};
-$('again').onclick=()=>newGame(S.draw3);
-$('finish').onclick=autoFinish;
-addEventListener('resize',()=>{if(!drag)render()});
-setInterval(()=>{if(S&&S.moves&&!S.won&&!document.hidden){S.time++;$('tm').textContent=fmt(S.time);if(S.time%10===0)save()}},1000);
-
-function start(d){
-  S=d?.S||load()||deal(false);hist=d?.hist||[];
-  makeCards();render();snap();
-  if(S.won)showWin();
-  document.fonts?.ready.then(()=>render());
-}
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-}
+status();
+addEventListener('pageshow',status);
 </script>
 </body>
 </html>
