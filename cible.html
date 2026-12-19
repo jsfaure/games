@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nombre cible">
+<title>Nombre cible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--felt:light-dark(#1f7047,#123f2a);--felt2:light-dark(#145232,#0a2619);--ink:#f4f8f2;--card:#fffdf7;--red:#c41f2b;--blk:#18181a;--gold:#f2c14e;--line:rgba(255,255,255,.28)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--felt2)}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse 120% 80% at 50% 20%,var(--felt),var(--felt2));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left))}
+.wrap{max-width:900px;margin:0 auto;padding-bottom:32px}
+button,a.btn,select{font:600 15px/1 Inter,system-ui,sans-serif;color:var(--ink);background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+select{appearance:none;padding-right:30px;background:rgba(0,0,0,.24) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23f4f8f2' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center}
+select option{color:#18181a}
+button:active,a.btn:active{background:rgba(0,0,0,.4)}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,a.btn:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.main{background:var(--gold);color:var(--blk);border-color:var(--gold)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 0 10px}
+h1{font:700 30px/1.05 'Libre Baskerville',Georgia,serif;margin:0;letter-spacing:-.01em}
+h1 small{display:block;font:400 13px/1.4 Inter,sans-serif;opacity:.75;margin-top:4px}
+.stats{display:flex;gap:16px;font-variant-numeric:tabular-nums;opacity:.9;margin-right:auto}
+.stats b{font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.board{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,32px);text-align:center}
+.lbl{font-size:13px;text-transform:uppercase;letter-spacing:.08em;opacity:.75;margin:0 0 6px}
+.target{display:inline-grid;place-items:center;min-width:150px;height:110px;padding:0 24px;border-radius:20px;background:var(--gold);color:var(--blk);font:700 64px/1 'Libre Baskerville',Georgia,serif;font-variant-numeric:tabular-nums;box-shadow:0 4px 14px rgba(0,0,0,.35);margin-bottom:24px}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;min-height:92px;margin-bottom:22px}
+.tile{all:unset;box-sizing:border-box;width:clamp(70px,14vw,92px);height:clamp(70px,14vw,92px);border-radius:16px;background:var(--card);color:var(--blk);display:grid;place-items:center;font:700 clamp(28px,5.5vw,38px)/1 'Libre Baskerville',Georgia,serif;font-variant-numeric:tabular-nums;box-shadow:0 3px 8px rgba(0,0,0,.35);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.tile.made{background:#e8f4ff}
+.tile.sel{transform:translateY(-6px);box-shadow:0 0 0 4px var(--gold),0 8px 16px rgba(0,0,0,.4)}
+.tile.win{background:var(--gold)}
+.tile:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.tile.bad{animation:bad .4s}
+@keyframes bad{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.ops{display:flex;justify-content:center;gap:10px;margin-bottom:18px}
+.op{width:64px;height:64px;padding:0;font:700 30px/1 Inter,sans-serif;border-radius:16px}
+.op.sel{background:var(--gold);color:var(--blk);border-color:var(--gold)}
+.msg{min-height:26px;font-weight:600;margin:0 0 12px}
+.msg.good{color:var(--gold)}
+.msg.bad{color:#ffb3b3}
+.steps{list-style:none;padding:0;margin:0 auto 16px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font:600 17px/1.4 Inter,sans-serif;font-variant-numeric:tabular-nums;opacity:.95}
+.steps li{background:rgba(0,0,0,.22);border-radius:10px;padding:4px 12px}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.sol{margin:16px auto 0;max-width:560px;padding:12px 16px;border-radius:14px;background:rgba(0,0,0,.25);font-size:15px}
+.sol b{color:var(--gold)}
+details{margin:14px 0;font-size:14px;opacity:.9}
+summary{cursor:pointer;font-weight:600}
+details p{margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Nombre cible<small>Calcul mental</small></h1>
+  <div class="stats"><span>Score <b id="sc">0</b></span><span>Manches <b id="rd">0</b></span><span>Coups parfaits <b id="pf">0</b></span></div>
+  <div class="ctl">
+    <a class="btn" href="index.html">Menu</a>
+    <select id="lvl" aria-label="Niveau">
+      <option value="1">Facile · 4 nombres</option>
+      <option value="2" selected>Moyen · 5 nombres</option>
+      <option value="3">Difficile · cible jusqu'à 300</option>
+    </select>
+  </div>
+</header>
+<div class="board">
+  <p class="lbl">Atteindre</p>
+  <div class="target" id="target" aria-live="polite"></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="ops" id="ops">
+    <button class="op" data-op="+" aria-label="plus">+</button>
+    <button class="op" data-op="−" aria-label="moins">−</button>
+    <button class="op" data-op="×" aria-label="fois">×</button>
+    <button class="op" data-op="÷" aria-label="divisé par">÷</button>
+  </div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <ol class="steps" id="steps" aria-label="Calculs"></ol>
+  <div class="acts">
+    <button id="undo">Annuler</button>
+    <button id="reset">Recommencer</button>
+    <button id="give">Voir une solution</button>
+    <button id="next" class="main" hidden>Tirage suivant</button>
+  </div>
+  <div class="sol" id="sol" hidden></div>
+</div>
+<details><summary>Comment jouer et compter les points</summary>
+<p>Touchez un nombre, une opération, puis un second nombre : le résultat remplace les deux nombres utilisés et peut servir à son tour. Les résultats doivent être des nombres entiers positifs, et les divisions doivent tomber juste. Le but est d'obtenir le nombre cible.</p>
+<p>Cible atteinte : 10 points, plus 3 points par opération effectuée. Coup parfait, si vous avez utilisé tous les nombres : 10 points de plus. Chaque tirage a au moins une solution, et aux niveaux Moyen et Difficile, il existe toujours un coup parfait.</p>
+</details>
+</div>
+<script>
+const KEY='cible-v1';
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const LV={
+  1:{nums:()=>[rnd(1,9),rnd(1,9),rnd(1,9),rnd(1,9)],min:10,max:50,all:false},
+  2:{nums:()=>[rnd(1,12),rnd(1,12),rnd(1,12),rnd(1,12),rnd(1,20)],min:20,max:99,all:true},
+  3:{nums:()=>[rnd(2,12),rnd(2,12),rnd(2,12),rnd(5,20),rnd(5,25)],min:100,max:300,all:true},
+};
+function apply(a,op,b){
+  switch(op){case '+':return a+b;case '−':return a-b>0?a-b:null;case '×':return a*b;case '÷':return b&&a%b===0?a/b:null}
+}
+// exhaustive search: for every reachable value keep the solution that uses the most numbers, then the fewest steps
+function solve(nums){
+  const best=new Map();
+  const rec=(items)=>{
+    for(const it of items){const b=best.get(it.v);if(!b||it.n>b.n||(it.n===b.n&&it.steps.length<b.steps.length))best.set(it.v,it)}
+    if(items.length<2)return;
+    for(let i=0;i<items.length;i++)for(let j=0;j<items.length;j++){
+      if(i===j)continue;
+      const A=items[i],B=items[j],rest=items.filter((_,k)=>k!==i&&k!==j);
+      for(const op of ['+','−','×','÷']){
+        if((op==='+'||op==='×')&&i>j)continue; // commutative: one order is enough
+        if((op==='×'||op==='÷')&&B.v===1)continue; // useless step
+        const v=apply(A.v,op,B.v);if(v===null)continue;
+        rec([...rest,{v,n:A.n+B.n,steps:[...A.steps,...B.steps,A.v+' '+op+' '+B.v+' = '+v]}]);
+      }
+    }
+  };
+  rec(nums.map(v=>({v,n:1,steps:[]})));
+  return best;
+}
+function draw(lv){
+  const L=LV[lv];
+  for(let t=0;t<200;t++){
+    const nums=L.nums(),sol=solve(nums);
+    const ok=[...sol.values()].filter(s=>s.v>=L.min&&s.v<=L.max&&!nums.includes(s.v)&&(!L.all||s.n===nums.length)&&s.steps.length>=2);
+    if(ok.length){const s=ok[Math.floor(Math.random()*ok.length)];return{nums,target:s.v,sol:s.steps}}
+  }
+}
+
+let S=null,sel=null,op=null;
+function newRound(){
+  const lv=+$('lvl').value,d=draw(lv),keep=S&&S.lv===lv?S:{score:0,rounds:0,perfect:0};
+  S={lv,score:keep.score,rounds:keep.rounds,perfect:keep.perfect,nums:d.nums,target:d.target,sol:d.sol,tiles:d.nums.map((v,i)=>({v,id:i,used:1})),steps:[],hist:[],done:false,gave:false};
+  sel=null;op=null;save();render();msg('','');$('sol').hidden=true;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.tiles)return s}catch(e){}return null}
+function msg(t,c){$('msg').textContent=t;$('msg').className='msg '+(c||'')}
+
+function render(){
+  $('lvl').value=S.lv;
+  $('sc').textContent=S.score;$('rd').textContent=S.rounds;$('pf').textContent=S.perfect;
+  $('target').textContent=S.target;
+  $('tiles').innerHTML=S.tiles.map((t,i)=>'<button class="tile'+(t.used>1?' made':'')+(i===sel?' sel':'')+(S.done&&!S.gave&&t.v===S.target?' win':'')+'" data-i="'+i+'"'+(S.done?' disabled':'')+'>'+t.v+'</button>').join('');
+  document.querySelectorAll('.op').forEach(b=>{b.classList.toggle('sel',b.dataset.op===op);b.disabled=S.done});
+  $('steps').innerHTML=S.steps.map(s=>'<li>'+s+'</li>').join('');
+  $('undo').disabled=$('reset').disabled=S.done||!S.steps.length;
+  $('give').hidden=S.done;$('next').hidden=!S.done;
+}
+function flash(i){const b=$('tiles').children[i];if(!b)return;b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad')}
+
+function tapTile(i){
+  if(S.done)return;
+  if(sel===null||op===null){sel=sel===i?null:i;msg(sel===null?'':'Choisissez une opération.','');render();return}
+  if(i===sel){sel=null;op=null;msg('','');render();return}
+  const A=S.tiles[sel],B=S.tiles[i],v=apply(A.v,op,B.v);
+  if(v===null){
+    msg(op==='−'?A.v+' − '+B.v+' ne donne pas un nombre positif : commencez par le plus grand.':A.v+' n\'est pas divisible par '+B.v+'.','bad');
+    flash(i);op=null;render();return;
+  }
+  S.hist.push(JSON.stringify(S.tiles));
+  const step=A.v+' '+op+' '+B.v+' = '+v,j=Math.min(sel,i);
+  const nt={v,id:Date.now(),used:A.used+B.used};
+  S.tiles=S.tiles.filter((_,k)=>k!==sel&&k!==i);S.tiles.splice(j,0,nt);
+  S.steps.push(step);sel=null;op=null;
+  if(v===S.target)return win(nt);
+  msg('','');save();render();
+}
+function win(t){
+  const n=S.nums.length,perfect=t.used===n,pts=10+3*S.steps.length+(perfect?10:0);
+  S.done=true;S.score+=pts;S.rounds++;if(perfect)S.perfect++;
+  save();render();
+  msg((perfect?'Coup parfait ! ':'Bravo ! ')+'+'+pts+' points','good');
+  if(!perfect)showSol('Pour un coup parfait, avec les '+n+' nombres :');
+  $('next').focus();
+}
+function showSol(title){
+  const ok=S.sol.length===S.nums.length-1;
+  $('sol').innerHTML='<b>'+(ok||!S.done?title:'Une solution :')+'</b> '+S.sol.join(' · ');
+  $('sol').hidden=false;
+}
+function giveUp(){
+  if(S.done)return;
+  S.done=true;S.gave=true;S.rounds++;save();render();
+  msg('Pas de points pour cette manche.','');showSol('Une solution :');
+}
+
+$('tiles').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)tapTile(+t.dataset.i)});
+$('ops').addEventListener('click',e=>{
+  const b=e.target.closest('.op');if(!b||S.done)return;
+  if(sel===null){msg('Touchez d\'abord un nombre.','');return}
+  op=op===b.dataset.op?null:b.dataset.op;msg(op?'Touchez le second nombre.':'','');render();
+});
+$('undo').onclick=()=>{if(!S.hist.length)return;S.tiles=JSON.parse(S.hist.pop());S.steps.pop();sel=null;op=null;msg('','');save();render()};
+$('reset').onclick=()=>{if(!S.hist.length)return;S.tiles=JSON.parse(S.hist[0]);S.hist=[];S.steps=[];sel=null;op=null;msg('','');save();render()};
+$('give').onclick=giveUp;
+$('next').onclick=newRound;
+$('lvl').onchange=newRound;
+addEventListener('keydown',e=>{
+  if(!S||S.done||e.target.tagName==='SELECT')return;
+  const m={'+':'+','-':'−','*':'×','x':'×','/':'÷',':':'÷'}[e.key];
+  if(m&&sel!==null){op=m;msg('Touchez le second nombre.','');render()}
+  if(e.key==='Escape'){sel=null;op=null;msg('','');render()}
+});
+
+S=load();
+if(S){render();if(S.done){msg(S.gave?'Pas de points pour cette manche.':'Cible atteinte !',S.gave?'':'good');showSol('Une solution :')}}else newRound();
+</script>
+</body>
+</html>
