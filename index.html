@@ -32,6 +32,10 @@ a.game:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .maze{display:grid;grid-template-columns:repeat(4,22px);gap:3px;height:96px;align-content:end;margin:0 0 12px}
 .maze i{font:700 11px/22px Inter,sans-serif;font-style:normal;text-align:center;background:var(--card);color:var(--blk);border-radius:4px}
 .maze i.g{background:var(--gold)}.maze i.e{box-shadow:0 0 0 2px var(--red) inset}
+.ana{display:flex;flex-direction:column;justify-content:end;gap:6px;height:96px;margin:0 0 12px}
+.ana div{display:flex;gap:4px}
+.ana i{width:26px;height:32px;display:grid;place-items:center;font:700 16px/1 'Libre Baskerville',Georgia,serif;font-style:normal;background:var(--card);color:var(--blk);border-radius:5px}
+.ana i.g{background:var(--gold)}
 h2{font:700 26px/1.1 'Libre Baskerville',Georgia,serif;margin:0}
 .game p{margin:0;opacity:.85}
 .st{margin-top:8px;font-weight:600;font-size:14px;color:var(--gold);min-height:21px}
@@ -75,6 +79,15 @@ h2{font:700 26px/1.1 'Libre Baskerville',Georgia,serif;margin:0}
       <h2>Labyrinthe</h2>
       <p>Une grille de nombres : trouvez le chemin du départ à l'arrivée en suivant la règle (+3, −4…).</p>
       <div class="st" data-key="labyrinthe-v1"></div>
+    </a>
+    <a class="game" href="anagrammes.html">
+      <div class="ana" aria-hidden="true">
+        <div><i>C</i><i>H</i><i>I</i><i>E</i><i>N</i></div>
+        <div><i class="g">N</i><i class="g">I</i><i class="g">C</i><i class="g">H</i><i class="g">E</i></div>
+      </div>
+      <h2>Anagrammes</h2>
+      <p>Un mot et une définition : mélangez ses lettres pour trouver le mot qui correspond.</p>
+      <div class="st" data-key="anagrammes-v1"></div>
     </a>
   </nav>
 </div>

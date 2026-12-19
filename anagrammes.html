@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Anagrammes">
+<title>Anagrammes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--felt:light-dark(#1f7047,#123f2a);--felt2:light-dark(#145232,#0a2619);--ink:#f4f8f2;--card:#fffdf7;--red:#c41f2b;--blk:#18181a;--gold:#f2c14e;--line:rgba(255,255,255,.28)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--felt2)}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse 120% 80% at 50% 20%,var(--felt),var(--felt2));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left))}
+.wrap{max-width:820px;margin:0 auto}
+button,a.btn,select{font:600 15px/1 Inter,system-ui,sans-serif;color:var(--ink);background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+select{appearance:none;padding-right:30px;background:rgba(0,0,0,.24) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23f4f8f2' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center}
+select option{color:#18181a}
+button:active,a.btn:active{background:rgba(0,0,0,.4)}button:disabled{opacity:.4}
+button:focus-visible,a.btn:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.main{background:var(--gold);color:var(--blk);border-color:var(--gold)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 0 10px}
+h1{font:700 30px/1.05 'Libre Baskerville',Georgia,serif;margin:0;letter-spacing:-.01em;margin-right:auto}
+h1 small{display:block;font:400 13px/1.4 Inter,sans-serif;opacity:.75;margin-top:4px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stats{display:flex;gap:16px;font-variant-numeric:tabular-nums;opacity:.9;padding:4px 0 14px}
+.stats b{font-weight:600}
+.panel{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,32px);text-align:center}
+.lbl{font-size:13px;text-transform:uppercase;letter-spacing:.08em;opacity:.7;margin:0 0 8px}
+.row{display:flex;justify-content:center;flex-wrap:wrap;gap:clamp(5px,1.2vw,10px);margin:0 0 22px}
+.t{--s:clamp(40px,10vw,72px);width:var(--s);height:calc(var(--s)*1.15);border-radius:10px;display:grid;place-items:center;font:700 calc(var(--s)*.5)/1 'Libre Baskerville',Georgia,serif;background:var(--card);color:var(--blk);box-shadow:0 2px 6px rgba(0,0,0,.35);padding:0;border:0;transition:transform .12s,opacity .12s,background .12s}
+button.t:active{transform:scale(.94)}
+.t.used{opacity:.25;box-shadow:none}
+.t.slot{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 2px var(--line);color:var(--ink)}
+.t.slot.f{background:var(--card);color:var(--blk);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.t.slot.hint{background:#9fe0b8}
+.t.slot.next{box-shadow:inset 0 0 0 3px var(--gold)}
+.ok .t.slot{background:var(--gold);color:var(--blk)}
+.no{animation:no .45s}
+@keyframes no{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.def{font:italic 400 clamp(20px,3.4vw,28px)/1.35 'Libre Baskerville',Georgia,serif;margin:0 auto 26px;max-width:36ch}
+.msg{min-height:24px;margin:0 0 16px;font-weight:600}
+.msg.good{color:var(--gold)}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+dialog{border:1px solid var(--line);border-radius:18px;background:#123f2a;color:var(--ink);padding:24px 26px;max-width:min(440px,90vw);text-align:center}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{font:700 28px/1.1 'Libre Baskerville',Georgia,serif;margin:0 0 10px;color:var(--gold)}
+dialog p{margin:0 0 18px}
+details{margin:16px 0 24px;font-size:14px;opacity:.9}
+summary{cursor:pointer;font-weight:600}
+details p{margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Anagrammes<small>Un mot, une définition</small></h1>
+  <div class="ctl">
+    <a class="btn" href="index.html">Menu</a>
+    <select id="lvl" aria-label="Niveau">
+      <option value="1">Facile · 3–4 lettres</option>
+      <option value="2" selected>Moyen · 5 lettres</option>
+      <option value="3">Difficile · 6–7 lettres</option>
+      <option value="0">Tous les mots</option>
+    </select>
+    <button id="new">Nouvelle partie</button>
+  </div>
+</header>
+<div class="stats"><span>Mot <b id="num">1</b>/<b id="tot">10</b></span><span>Score <b id="sc">0</b></span><span>Trouvés <b id="ok">0</b></span></div>
+<div class="panel" id="panel">
+  <p class="lbl">Le mot</p>
+  <div class="row" id="bank"></div>
+  <p class="lbl">Trouvez l'anagramme qui veut dire</p>
+  <p class="def" id="def"></p>
+  <div class="row" id="ans"></div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <div class="acts">
+    <button id="clr">Effacer</button>
+    <button id="hint">Indice</button>
+    <button id="skip">Passer</button>
+    <button id="next" class="main" hidden>Mot suivant</button>
+  </div>
+</div>
+<details><summary>Comment jouer</summary>
+<p>Réordonnez toutes les lettres du mot pour former un autre mot qui correspond à la définition. Touchez les lettres du mot pour les placer, et une lettre placée pour la retirer. Au clavier, tapez les lettres, Retour arrière pour effacer. Les accents ne comptent pas. Chaque mot rapporte 10 points par lettre, moins 5 par indice ; un mot passé ne rapporte rien.</p>
+</details>
+</div>
+<dialog id="end"><h2>Partie terminée</h2><p id="endT"></p><button id="again" class="main">Rejouer</button></dialog>
+<script>
+// [mot donné, anagramme à trouver, définition de l'anagramme]
+const WORDS=[
+['RAT','ART',"Expression de la beauté par la peinture, la musique, la danse…"],
+['AMI','MAI',"Cinquième mois de l'année."],
+['SAC','CAS',"Situation particulière, circonstance."],
+['ARC','CAR',"Puisque, parce que."],
+['ANGE','NAGE',"Façon de se déplacer dans l'eau."],
+['AUBE','BEAU',"Agréable à regarder."],
+['RUSE','USER',"Abîmer peu à peu en se servant de quelque chose."],
+['DIRE','RIDE',"Pli de la peau qui vient avec l'âge."],
+['MIEL','LIME',"Outil qui sert à polir le métal ou les ongles."],
+['CAFÉ','FACE',"Côté d'une pièce de monnaie, opposé à pile."],
+['AVIS','VISA',"Autorisation d'entrer dans un pays étranger."],
+['NOCE','CÔNE',"Fruit du pin ; forme pointue à base ronde."],
+['RAME','MARE',"Petite étendue d'eau qui ne coule pas."],
+['ARME','AMER',"Qui a un goût âpre, comme le café sans sucre."],
+['ROSE','OSER',"Avoir l'audace de faire quelque chose."],
+['CHIEN','NICHE',"Petite cabane où dort le chien."],
+['AIMER','MAIRE',"Élu qui dirige une commune."],
+['AGENT','GÉANT',"Personne d'une taille immense."],
+['ROUTE','OUTRE',"Sac en peau de bouc qui servait à transporter le vin ou l'eau."],
+['LIGNE','LINGE',"Ensemble des vêtements et tissus que l'on lave."],
+['TRACE','CARTE',"Document qui représente un pays, une région."],
+['POULE','LOUPE',"Lentille qui fait paraître les objets plus gros."],
+['ARBRE','BARRE',"Long morceau rigide de bois ou de métal."],
+['ÉPICE','PIÈCE',"Partie d'un logement : chambre, salon, cuisine…"],
+['SINGE','SIGNE',"Geste ou marque qui indique quelque chose."],
+['LAMPE','PALME',"Nageoire en caoutchouc que l'on chausse pour nager."],
+['MERCI','CRIME',"Faute très grave punie par la loi."],
+['SALUT','TALUS',"Pente de terre au bord d'une route ou d'un fossé."],
+['CORDE','DÉCOR',"Ce qui orne une pièce ou une scène de théâtre."],
+['MONDE','DÉMON',"Être maléfique, diable."],
+['ÉCRAN','NACRE',"Matière brillante et irisée à l'intérieur de certains coquillages."],
+['CRÂNE','RANCE',"Se dit du beurre ou de l'huile qui ont pris un goût fort."],
+['PERLE','PELER',"Enlever la peau d'un fruit ou d'un légume."],
+['CRIER','CIRER',"Faire briller avec de la cire."],
+['POIRE','PROIE',"Animal chassé par un autre pour être mangé."],
+['ÉPINE','PEINE',"Chagrin, douleur morale."],
+['MERLE','MÊLER',"Mélanger plusieurs choses."],
+['CARPE','CÂPRE',"Bouton de fleur confit dans le vinaigre, servi comme condiment."],
+['NEIGE','GÉNIE',"Talent exceptionnel ; personne qui le possède."],
+['VOILE','OLIVE',"Petit fruit dont on tire une huile."],
+['ROUGE','ORGUE',"Grand instrument à tuyaux que l'on trouve dans les églises."],
+['SABLE','BLASÉ',"Qui n'éprouve plus de plaisir ni d'étonnement à rien."],
+['PORTE','OPTER',"Choisir entre plusieurs possibilités."],
+['SAUCE','CAUSE',"Ce qui produit un effet ; la raison de quelque chose."],
+['TRIBU','BRUIT',"Son, souvent désagréable."],
+['MAGIE','IMAGE',"Dessin, photo, représentation visuelle."],
+['LAPIN','ALPIN',"De la haute montagne."],
+['RUINE','URINE',"Liquide éliminé par les reins."],
+['OCÉAN','CANOË',"Embarcation légère que l'on fait avancer à la pagaie."],
+['ÉCRIT','CITER',"Rapporter les paroles exactes de quelqu'un."],
+['ORANGE','ORGANE',"Partie du corps qui remplit une fonction : cœur, foie, poumon…"],
+['MONTRE','MENTOR',"Guide, conseiller expérimenté."],
+['PATRIE','PIRATE',"Bandit qui attaque les navires."],
+['MARCHE','CHARME',"Pouvoir de plaire, de séduire."],
+['ARGENT','GÉRANT',"Personne qui dirige un commerce pour le compte d'un autre."],
+['LIMACE','MALICE',"Envie de jouer de petits tours, espièglerie."],
+['SOURIS','ROUSSI',"Odeur de brûlé ; « ça sent le … »."],
+['CHANTER','TRANCHE',"Morceau coupé assez mince, de pain ou de jambon."],
+['NAVIRE','RAVINE',"Petit ravin creusé par les eaux de pluie."],
+['PRIÈRE','PIERRE',"Matière minérale dure ; caillou."],
+['CROUPE','COUPER',"Trancher avec un couteau ou des ciseaux."],
+['SOURCE','COURSE',"Action de courir ; compétition de vitesse."],
+['PALIER','PLAIRE',"Être agréable à quelqu'un."],
+['PRINCE','PINCER',"Serrer fortement entre les doigts."],
+['ATELIER','RÉALITÉ',"Ce qui existe vraiment, par opposition au rêve."],
+['PRÉSENT','SERPENT',"Reptile sans pattes."],
+['RÉSINE','SIRÈNE',"Créature des légendes, mi-femme mi-poisson."],
+['ARGILE','GLAIRE',"Liquide épais et visqueux, comme le blanc d'œuf cru."],
+['CORDON','CONDOR',"Grand vautour des Andes."],
+['ARTICLE','RÉCITAL',"Concert donné par un seul artiste."],
+['TALENT','LATENT',"Qui existe déjà mais ne se manifeste pas encore."],
+['CRÉDIT','DIRECT',"Sans détour, tout droit."],
+];
+const KEY='anagrammes-v1',BEST='anagrammes-best-v1',ROUND=10;
+const $=id=>document.getElementById(id);
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+const sorted=s=>[...norm(s)].sort().join('');
+WORDS.forEach(w=>{if(sorted(w[0])!==sorted(w[1]))console.error('Pas une anagramme :',w)});
+const level=w=>w[0].length<=4?1:w[0].length===5?2:3;
+let S=null;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newGame(){
+  const lv=+$('lvl').value;
+  const pool=WORDS.map((w,i)=>i).filter(i=>!lv||level(WORDS[i])===lv);
+  S={lv,list:shuffle(pool).slice(0,ROUND),k:0,score:0,found:0,moves:0,won:false};
+  startWord();
+}
+function startWord(){
+  const w=WORDS[S.list[S.k]];
+  S.picked=[];S.hints=0;S.done=false;
+  save();render();$('msg').textContent='';$('msg').className='msg';
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.list&&!s.won)return s}catch(e){}return null}
+
+function render(){
+  const [given,target,def]=WORDS[S.list[S.k]],L=norm(given);
+  $('lvl').value=S.lv;
+  $('num').textContent=S.k+1;$('tot').textContent=S.list.length;$('sc').textContent=S.score;$('ok').textContent=S.found;
+  $('def').textContent=def;
+  const used=new Set(S.picked);
+  $('bank').innerHTML='';
+  [...given].forEach((ch,i)=>{
+    const b=document.createElement('button');b.className='t'+(used.has(i)?' used':'');b.textContent=ch;
+    b.disabled=used.has(i)||S.done;b.setAttribute('aria-label','Lettre '+ch);
+    b.onclick=()=>place(i);$('bank').appendChild(b);
+  });
+  $('ans').innerHTML='';$('ans').className='row'+(S.done&&S.solved?' ok':'');
+  for(let j=0;j<L.length;j++){
+    const b=document.createElement('button'),i=S.picked[j];
+    b.className='t slot'+(i!==undefined?' f':'')+(j<S.hints?' hint':'')+(j===S.picked.length&&!S.done?' next':'');
+    b.textContent=S.done?target[j]:(i!==undefined?L[i]:'');
+    b.setAttribute('aria-label',i!==undefined?'Retirer '+L[i]:'Case vide');
+    b.disabled=S.done||i===undefined||j<S.hints;
+    b.onclick=()=>removeAt(j);$('ans').appendChild(b);
+  }
+  $('clr').hidden=$('hint').hidden=$('skip').hidden=S.done;$('next').hidden=!S.done;
+  $('next').textContent=S.k+1<S.list.length?'Mot suivant':'Voir le score';
+  if(S.done)$('next').focus();
+}
+
+function place(i){
+  if(S.done||S.picked.includes(i))return;
+  S.picked.push(i);S.moves++;
+  const L=norm(WORDS[S.list[S.k]][0]);
+  if(S.picked.length===L.length)check();else{save();render()}
+}
+function removeAt(j){if(S.done||j<S.hints)return;S.picked.splice(j,1);save();render()}
+
+function check(){
+  const [given,target]=WORDS[S.list[S.k]],L=norm(given),guess=S.picked.map(i=>L[i]).join('');
+  if(guess===norm(target)){
+    const pts=Math.max(0,10*L.length-5*S.hints);
+    S.score+=pts;S.found++;S.done=true;S.solved=true;save();render();
+    $('msg').className='msg good';$('msg').textContent='Bravo ! '+target+' · +'+pts+' points';
+  }else{
+    render();$('ans').classList.remove('no');void $('ans').offsetWidth;$('ans').classList.add('no');
+    $('msg').className='msg';
+    $('msg').textContent=guess===L?'C\'est le mot de départ : mélangez les lettres.':'Ce n\'est pas le mot cherché. Touchez une lettre pour la retirer.';
+  }
+}
+
+// a hint fixes the next letter of the answer at its place
+function hint(){
+  if(S.done)return;
+  const [given,target]=WORDS[S.list[S.k]],L=norm(given),T=norm(target);
+  if(S.hints>=T.length-1)return reveal();
+  const j=S.hints,keep=S.picked.slice(0,j);
+  const i=[...L].findIndex((ch,x)=>ch===T[j]&&!keep.includes(x));
+  S.picked=[...keep,i];S.hints++;
+  save();render();$('msg').className='msg';$('msg').textContent='Indice : la lettre n° '+(j+1)+' est '+T[j]+'.';
+}
+function reveal(){
+  const t=WORDS[S.list[S.k]][1];
+  S.done=true;S.solved=false;save();render();
+  $('msg').className='msg';$('msg').textContent='La réponse était '+t+'.';
+}
+function nextWord(){
+  if(S.k+1<S.list.length){S.k++;startWord();return}
+  S.won=true;save();
+  let best={};try{best=JSON.parse(localStorage.getItem(BEST))||{}}catch(e){}
+  const rec=best[S.lv]===undefined||S.score>best[S.lv];
+  if(rec){best[S.lv]=S.score;try{localStorage.setItem(BEST,JSON.stringify(best))}catch(e){}}
+  $('endT').textContent=S.found+' mot'+(S.found>1?'s':'')+' trouvé'+(S.found>1?'s':'')+' sur '+S.list.length+', '+S.score+' points. '+(rec?'Nouveau record pour ce niveau !':'Record pour ce niveau : '+best[S.lv]+' points.');
+  $('end').showModal();
+}
+
+$('clr').onclick=()=>{S.picked=S.picked.slice(0,S.hints);save();render()};
+$('hint').onclick=hint;
+$('skip').onclick=reveal;
+$('next').onclick=nextWord;
+$('new').onclick=newGame;
+$('lvl').onchange=newGame;
+$('again').onclick=()=>{$('end').close();newGame()};
+addEventListener('keydown',e=>{
+  if(!S||e.target.tagName==='SELECT'||e.metaKey||e.ctrlKey||$('end').open)return;
+  if(S.done){if(e.key==='Enter'){e.preventDefault();nextWord()}return}
+  if(e.key==='Backspace'){e.preventDefault();if(S.picked.length>S.hints)removeAt(S.picked.length-1);return}
+  const k=norm(e.key);if(k.length!==1||!/[A-Z]/.test(k))return;
+  const L=norm(WORDS[S.list[S.k]][0]),i=[...L].findIndex((ch,x)=>ch===k&&!S.picked.includes(x));
+  if(i>=0)place(i);
+});
+
+S=load();
+if(S&&S.list.every(i=>WORDS[i])){render();if(S.done&&S.solved===false)$('msg').textContent='La réponse était '+WORDS[S.list[S.k]][1]+'.'}else newGame();
+</script>
+</body>
+</html>
