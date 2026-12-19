@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chansons">
+<title>100 chansons françaises</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--felt:light-dark(#1f7047,#123f2a);--felt2:light-dark(#145232,#0a2619);--ink:#f4f8f2;--card:#fffdf7;--red:#c41f2b;--blk:#18181a;--gold:#f2c14e;--line:rgba(255,255,255,.28)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--felt2)}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse 120% 80% at 50% 20%,var(--felt),var(--felt2));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left))}
+.wrap{max-width:900px;margin:0 auto;padding-bottom:32px}
+button,a.btn,select{font:600 15px/1 Inter,system-ui,sans-serif;color:var(--ink);background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+select{appearance:none;padding-right:30px;background:rgba(0,0,0,.24) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23f4f8f2' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center}
+select option{color:#18181a}
+button:active,a.btn:active{background:rgba(0,0,0,.4)}
+button:focus-visible,a.btn:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.main{background:var(--gold);color:var(--blk);border-color:var(--gold)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 0 10px}
+h1{font:700 30px/1.05 'Libre Baskerville',Georgia,serif;margin:0 auto 0 0;letter-spacing:-.01em}
+h1 small{display:block;font:400 13px/1.4 Inter,sans-serif;opacity:.75;margin-top:4px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.box{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:20px;padding:20px 22px}
+.start{text-align:center}
+.start p{max-width:60ch;margin:0 auto 14px;opacity:.9}
+.start .rec{color:var(--gold);font-weight:600}
+.bar{display:flex;justify-content:space-between;gap:10px;font-size:14px;opacity:.85;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.prog{height:6px;border-radius:3px;background:rgba(255,255,255,.15);margin-bottom:16px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--gold);transition:width .25s}
+.kind{font:700 12px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);margin:0 0 8px}
+.ask{font:700 clamp(20px,3.6vw,26px)/1.3 'Libre Baskerville',Georgia,serif;margin:0 0 6px}
+.ask .gap{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--gold);margin:0 .1em}
+.sub{opacity:.85;margin:0 0 16px}
+.clue{background:rgba(0,0,0,.22);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-style:italic}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.opt{all:unset;box-sizing:border-box;min-height:52px;padding:10px 14px;border-radius:12px;background:var(--card);color:var(--blk);font:600 16px/1.3 Inter,sans-serif;cursor:pointer;display:flex;flex-direction:column;justify-content:center}
+.opt small{font-weight:400;font-size:13px;opacity:.7}
+.opt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.opt:not([disabled]):hover{background:#fff3cf}
+.opt.good{background:#a8e6b4}
+.opt.bad{background:#f3b3b7}
+.opt[disabled]{cursor:default}
+.reveal{margin-top:16px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.song{flex:1 1 320px;background:var(--card);color:var(--blk);border-radius:14px;padding:12px 16px}
+.song b{font:700 18px/1.25 'Libre Baskerville',Georgia,serif;display:block}
+.song .who{font-size:14px;opacity:.75;margin-bottom:6px}
+.song p{margin:0;font-size:15px}
+.song a{color:#1d5fa8;font-weight:600;font-size:14px;display:inline-block;margin-top:6px}
+.verdict{font-weight:700;color:var(--gold);flex-basis:100%}
+.verdict.no{color:#ffb3b3}
+.end{text-align:center}
+.end h2{font:700 34px/1.1 'Libre Baskerville',Georgia,serif;color:var(--gold);margin:0 0 8px}
+.end .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+details.list{margin-top:18px}
+details.list summary{cursor:pointer;font-weight:600;padding:8px 0}
+.dec h3{font:700 18px/1.2 'Libre Baskerville',Georgia,serif;margin:16px 0 6px;color:var(--gold)}
+.dec ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.dec li{font-size:15px}
+.dec li span{opacity:.7;font-variant-numeric:tabular-nums}
+.note{font-size:13px;opacity:.7;margin-top:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>100 chansons<small>Le quiz de la chanson française</small></h1>
+  <div class="ctl">
+    <select id="era" aria-label="Époque">
+      <option value="all">Toutes les époques</option>
+      <option value="old">Avant 1970</option>
+      <option value="mid">1970 à 1989</option>
+      <option value="new">Depuis 1990</option>
+    </select>
+    <a class="btn" href="index.html">Menu</a>
+  </div>
+</header>
+<main class="box" id="game" aria-live="polite"></main>
+<details class="list">
+  <summary>Les 100 chansons du jeu</summary>
+  <div id="list"></div>
+  <p class="note">Une sélection de chansons connues de tous, des années 1930 à nos jours. Ce n'est pas un classement officiel. Les années sont celles de la sortie de la chanson.</p>
+</details>
+</div>
+<script>
+// [title, artist, year, clue (never quotes the lyrics, never names the title or the artist), blank 'word|wrong1|wrong2|wrong3' or '']
+const SONGS=[
+["J'attendrai","Rina Ketty",1938,"Adaptée d'une chanson italienne, elle devient pendant la guerre le symbole des familles séparées qui espèrent le retour des absents.",""],
+["Mon amant de Saint-Jean","Lucienne Delyle",1942,"Une valse musette : au bal, une jeune femme se laisse séduire par un beau parleur qui ne restera pas.","amant|ami|voisin|cousin"],
+["La Mer","Charles Trenet",1946,"Écrite, dit-on, en quelques minutes dans un train qui longeait l'étang de Thau. En anglais, elle devient « Beyond the Sea ».","Mer|Vie|Terre|Neige"],
+["Les Feuilles mortes","Yves Montand",1946,"Paroles de Jacques Prévert, musique de Joseph Kosma, pour le film « Les Portes de la nuit ». Elle devient le standard de jazz « Autumn Leaves ».","mortes|d'automne|volantes|rousses"],
+["La Vie en rose","Édith Piaf",1947,"La chanteuse en a écrit elle-même les paroles : quand on est amoureuse, tout paraît beau. L'une des chansons françaises les plus reprises au monde.","rose|bleu|noir|blanc"],
+["Douce France","Charles Trenet",1947,"Écrite pendant l'Occupation, une évocation tendre du pays natal, de l'enfance et de l'école du village.","Douce|Belle|Chère|Vieille"],
+["L'Hymne à l'amour","Édith Piaf",1950,"Une déclaration sans limites, écrite pour le boxeur Marcel Cerdan, mort en 1949 dans un accident d'avion.","Hymne|Chant|Ode|Prière"],
+["La Mauvaise Réputation","Georges Brassens",1952,"L'autoportrait d'un homme qui ne fait rien comme les autres, et que tout le village regarde de travers.","Réputation|Nouvelle|Habitude|Fortune"],
+["Le Déserteur","Boris Vian",1954,"Une lettre au président : un homme refuse de partir faire la guerre. Créée par Mouloudji pendant la guerre d'Indochine, elle est longtemps interdite à la radio.",""],
+["Chanson pour l'Auvergnat","Georges Brassens",1954,"Un merci à ceux qui ont aidé un homme dans le besoin, avec un peu de bois ou de pain, quand tous les autres lui fermaient leur porte.","Auvergnat|Breton|Normand|Savoyard"],
+["Quand on n'a que l'amour","Jacques Brel",1956,"Le premier grand succès du chanteur belge : aimer, comme seule richesse et seule arme face au monde.","amour|espoir|courage|rêve"],
+["Le Poinçonneur des Lilas","Serge Gainsbourg",1958,"La vie monotone d'un employé du métro, qui passe ses journées sous terre à percer des tickets.","Lilas|Halles|Batignolles|Ternes"],
+["Ne me quitte pas","Jacques Brel",1959,"Un homme supplie la femme qui s'en va, avec des promesses de plus en plus folles. Reprise dans le monde entier, notamment par Nina Simone.","quitte|oublie|laisse|fuis"],
+["Milord","Édith Piaf",1959,"Paroles de Georges Moustaki : une fille du port tente de consoler un riche voyageur qui vient d'être quitté.",""],
+["Non, je ne regrette rien","Édith Piaf",1960,"Musique de Charles Dumont : un bilan de vie qui balaie le passé pour tout recommencer. La chanteuse l'a dédiée à la Légion étrangère.","regrette|oublie|pardonne|renie"],
+["Santiano","Hugues Aufray",1961,"Adaptée d'un chant de marins : le départ d'un grand voilier vers San Francisco.",""],
+["Tous les garçons et les filles","Françoise Hardy",1962,"Une adolescente regarde les autres se promener deux par deux et se sent seule. C'est son premier disque, et un énorme succès.","garçons|amis|copains|enfants"],
+["Le Plat Pays","Jacques Brel",1962,"Un portrait de la Flandre où le chanteur a grandi : les plaines, les dunes, le ciel bas et le vent du nord.","Plat|Petit|Vieux|Doux"],
+["La Javanaise","Serge Gainsbourg",1963,"Écrite d'abord pour Juliette Gréco, elle glisse la syllabe « av » dans presque tous les mots.",""],
+["Tombe la neige","Adamo",1963,"Un amoureux attend en vain, un soir d'hiver, celle qui ne viendra pas. Un succès jusqu'au Japon.","neige|pluie|nuit|lune"],
+["Nuit et brouillard","Jean Ferrat",1963,"Un hommage aux déportés des camps nazis, parmi lesquels se trouvait le père du chanteur.",""],
+["Amsterdam","Jacques Brel",1964,"Des marins boivent, dansent et mangent dans un port du Nord. Le chanteur ne l'a jamais enregistrée en studio : la version connue a été captée en concert à l'Olympia.",""],
+["Les Copains d'abord","Georges Brassens",1964,"Écrite pour un film d'Yves Robert : l'amitié racontée comme un petit bateau qui tient bon dans la tempête.","Copains|Amis|Frères|Marins"],
+["La Montagne","Jean Ferrat",1964,"Écrite en Ardèche : les jeunes partent vivre en ville, tandis que les anciens restent au village.","Montagne|Campagne|Rivière|Colline"],
+["Laisse tomber les filles","France Gall",1964,"Écrite par Serge Gainsbourg : un avertissement à un garçon volage, qui pourrait bien finir seul.","filles|garçons|copains|amours"],
+["Poupée de cire, poupée de son","France Gall",1965,"Écrite par Serge Gainsbourg, elle remporte le concours Eurovision pour le Luxembourg.","cire|porcelaine|chiffon|verre"],
+["La Bohème","Charles Aznavour",1965,"Un peintre se souvient de sa jeunesse à Montmartre, pauvre mais heureuse, quand il avait vingt ans.",""],
+["Aline","Christophe",1965,"Un garçon a dessiné le visage de celle qu'il aime sur le sable, et elle a disparu.",""],
+["Comme d'habitude","Claude François",1967,"La routine d'un couple qui s'éteint. Adaptée en anglais par Paul Anka, elle devient « My Way » pour Frank Sinatra.","habitude|autrefois|toujours|hier"],
+["Emmenez-moi","Charles Aznavour",1967,"Un docker d'un port du Nord rêve de partir sur les bateaux vers les pays du soleil.",""],
+["Il est cinq heures, Paris s'éveille","Jacques Dutronc",1968,"La capitale au petit matin : les livreurs, les boulangers et les fêtards qui rentrent se coucher.","cinq|six|trois|sept"],
+["Les Champs-Élysées","Joe Dassin",1969,"Une promenade sur la plus célèbre avenue de Paris, où l'on fait des rencontres. Adaptée d'une chanson anglaise, « Waterloo Road ».",""],
+["Que je t'aime","Johnny Hallyday",1969,"Une déclaration brûlante, devenue le grand moment de tous ses concerts.","aime|adore|veux|attends"],
+["Je t'aime… moi non plus","Serge Gainsbourg et Jane Birkin",1969,"Un duo sensuel qui fait scandale : interdit à la radio dans plusieurs pays, il est condamné par le journal du Vatican.",""],
+["L'Aigle noir","Barbara",1970,"Un rêve mystérieux où un grand oiseau descend du ciel. L'une des chansons les plus vendues de son autrice.","noir|royal|blanc|d'or"],
+["Le Lundi au soleil","Claude François",1972,"Ces beaux jours de début de semaine que l'on passe enfermé au travail.","Lundi|Dimanche|Samedi|Mardi"],
+["Salut les amoureux","Joe Dassin",1972,"La fin d'une histoire d'amour, racontée avec douceur. Adaptée d'une chanson américaine qui parle d'un train.","amoureux|copains|amis|voyageurs"],
+["Il venait d'avoir 18 ans","Dalida",1973,"Une femme plus âgée et un tout jeune homme : le récit d'une rencontre d'un soir.","18|20|16|17"],
+["Paroles, paroles","Dalida et Alain Delon",1973,"Un duo adapté de l'italien : lui fait de beaux compliments, elle n'y croit plus du tout.",""],
+["Le Téléphone pleure","Claude François",1974,"Une conversation déchirante entre un père et une petite fille qui ne l'a jamais connu.","pleure|sonne|chante|sourit"],
+["J'ai dix ans","Alain Souchon",1974,"Le monde vu par un enfant qui s'invente des aventures de héros.","dix|huit|douze|six"],
+["Les Mots bleus","Christophe",1974,"Un timide qui n'arrive pas à dire ce qu'il ressent. Paroles de Jean-Michel Jarre.","bleus|doux|tendres|perdus"],
+["L'Été indien","Joe Dassin",1975,"Une lettre à une femme aimée, en souvenir d'une plage un matin d'automne. Adaptée d'une chanson italienne.","indien|dernier|italien|brûlant"],
+["Et si tu n'existais pas","Joe Dassin",1975,"Un homme imagine ce que serait sa vie sans la femme qu'il aime.","existais|revenais|m'aimais|partais"],
+["Le Sud","Nino Ferrer",1975,"Une maison au soleil, entre rêve et nostalgie, avec au loin la menace d'une guerre.","Sud|Nord|Large|Ciel"],
+["Lettre à France","Michel Polnareff",1977,"Écrite aux États-Unis, où le chanteur vit après des ennuis avec le fisc : un message d'amour à son pays.","France|Paris|Marie|maman"],
+["Ça plane pour moi","Plastic Bertrand",1977,"Un punk belge, des paroles absurdes et une énergie folle : un succès dans le monde entier.","plane|roule|marche|va"],
+["Alexandrie Alexandra","Claude François",1978,"Un tube disco sorti le jour même des obsèques du chanteur.",""],
+["En chantant","Michel Sardou",1978,"Tout devient plus facile quand on fredonne : l'école, l'amour, la vie.","chantant|dansant|riant|rêvant"],
+["Le Chanteur","Daniel Balavoine",1978,"La vie d'une vedette, de la gloire rêvée à la solitude.",""],
+["Le monde est stone","Fabienne Thibeault",1978,"Extraite de l'opéra-rock « Starmania » de Michel Berger et Luc Plamondon : une serveuse épuisée par la grande ville.","stone|fou|rock|dur"],
+["Je l'aime à mourir","Francis Cabrel",1979,"Une déclaration très simple, à la guitare, devenue un classique des feux de camp. Shakira l'a reprise.","mourir|pleurer|rêver|souffrir"],
+["Il jouait du piano debout","France Gall",1980,"Écrite par Michel Berger : un musicien qui refuse de faire comme tout le monde.","piano|violon|tambour|banjo"],
+["Les Lacs du Connemara","Michel Sardou",1981,"Un mariage dans les paysages de l'ouest de l'Irlande. Plus de six minutes, et toute la salle chante en fin de soirée.","Connemara|Galway|Dublin|Kerry"],
+["Résiste","France Gall",1981,"Écrite par Michel Berger : un appel à ne pas se laisser abattre et à rester soi-même.",""],
+["Il suffira d'un signe","Jean-Jacques Goldman",1981,"Son premier grand succès en solo : un homme attend le jour où il sera enfin remarqué.","signe|geste|mot|regard"],
+["Quand la musique est bonne","Jean-Jacques Goldman",1982,"Un hommage au pouvoir d'un air réussi, capable de tout faire oublier.","bonne|belle|forte|douce"],
+["L'Aventurier","Indochine",1982,"Inspirée des romans de Bob Morane : la jungle, les combats et l'Ombre Jaune.",""],
+["Morgane de toi","Renaud",1983,"Une déclaration en argot parisien d'un père à sa petite fille, Lolita.",""],
+["Le Bal masqué","La Compagnie créole",1984,"Une chanson de carnaval : chacun se déguise, et on énumère tous les costumes.","masqué|musette|costumé|populaire"],
+["Femme libérée","Cookie Dingler",1984,"Le portrait ironique d'une citadine moderne, indépendante en apparence, mais pleine de doutes.","libérée|pressée|fatiguée|moderne"],
+["Envole-moi","Jean-Jacques Goldman",1984,"Un jeune de cité rêve de s'en sortir et de partir loin de sa banlieue.",""],
+["Mistral gagnant","Renaud",1985,"Un père se promène avec sa fille et se souvient des bonbons de son enfance.","Mistral|Carambar|Malabar|Roudoudou"],
+["L'Aziza","Daniel Balavoine",1985,"Une chanson contre le racisme, dédiée à sa compagne, née au Maroc.",""],
+["Je te donne","Jean-Jacques Goldman et Michael Jones",1985,"Un duo en français et en anglais : deux hommes de cultures différentes partagent ce qu'ils ont.","donne|dis|offre|rends"],
+["Voyage, voyage","Desireless",1986,"Une invitation à partir loin, au-dessus des pays et des océans. Un succès dans toute l'Europe.",""],
+["Les Démons de minuit","Images",1986,"La nuit, l'envie de sortir et de danser qui empêche de dormir.","minuit|la nuit|l'aube|midi"],
+["Ella, elle l'a","France Gall",1987,"Un hommage de Michel Berger à une grande chanteuse de jazz américaine.",""],
+["Joe le taxi","Vanessa Paradis",1987,"La chanteuse a quatorze ans : un chauffeur roule dans Paris en écoutant de la musique cubaine.","taxi|marin|facteur|pirate"],
+["Là-bas","Jean-Jacques Goldman et Sirima",1987,"Un duo : lui veut partir tenter sa chance ailleurs, elle le supplie de rester.",""],
+["Mademoiselle chante le blues","Patricia Kaas",1987,"Le premier succès de la chanteuse lorraine : une femme qui vit pour la musique.","blues|jazz|rock|soir"],
+["Nuit de folie","Début de Soirée",1988,"Un tube d'été pour faire la fête, avec le saxophone en avant.","folie|fête|rêve|danse"],
+["Né en 17 à Leidenstadt","Fredericks, Goldman et Jones",1990,"Trois voix s'interrogent : aurions-nous été des héros ou des bourreaux en naissant ailleurs, à une autre époque ?","17|14|45|39"],
+["Désenchantée","Mylène Farmer",1991,"Une génération perdue qui ne croit plus en rien. Son plus grand succès.",""],
+["Osez Joséphine","Alain Bashung",1991,"Un rock à la guitare, entre western et jeux de mots, avec un clip en noir et blanc.","Joséphine|Caroline|Mathilde|Juliette"],
+["Un homme heureux","William Sheller",1991,"Le bonheur simple d'un monsieur tout le monde, qui ne demande pas grand-chose.","heureux|pressé|libre|amoureux"],
+["Foule sentimentale","Alain Souchon",1993,"Une critique de la société de consommation : on nous vend des objets, alors qu'on rêve d'autre chose.","sentimentale|solitaire|silencieuse|pressée"],
+["Sensualité","Axelle Red",1993,"Le premier grand succès d'une chanteuse belge, aux couleurs soul.",""],
+["Je danse le mia","IAM",1994,"Des rappeurs marseillais se moquent gentiment des soirées des années 1980 et de leurs tenues.","mia|jerk|twist|mambo"],
+["La Corrida","Francis Cabrel",1994,"Un taureau raconte lui-même son combat dans l'arène : une charge contre la tauromachie.",""],
+["Pour que tu m'aimes encore","Céline Dion",1995,"Écrite par Jean-Jacques Goldman : tout ce qu'une femme est prête à faire pour reconquérir celui qu'elle aime.","encore|toujours|enfin|demain"],
+["La Tribu de Dana","Manau",1998,"Un rap sur une musique celtique, qui raconte une bataille de guerriers gaulois.",""],
+["Belle","Garou, Daniel Lavoie et Patrick Fiori",1998,"Extraite de la comédie musicale « Notre-Dame de Paris » : trois hommes amoureux d'Esmeralda.",""],
+["Allumer le feu","Johnny Hallyday",1998,"Un rock incendiaire, créé pour ses concerts au Stade de France.","feu|jour|ciel|monde"],
+["Tomber la chemise","Zebda",1999,"Un groupe toulousain invite à danser jusqu'à avoir trop chaud.","chemise|veste|cravate|masque"],
+["Jardin d'hiver","Henri Salvador",2000,"Écrite par Keren Ann et Benjamin Biolay pour un chanteur de plus de quatre-vingts ans : le rêve d'un petit nid douillet.","hiver|été|Éden|enfance"],
+["Ces soirées-là","Yannick",2000,"Adaptée d'un tube américain des années 1970 : le souvenir de fêtes endiablées.","soirées|nuits|années|filles"],
+["Le vent nous portera","Noir Désir",2001,"Une ballade apaisée du groupe bordelais, avec Manu Chao à la guitare.","vent|temps|fleuve|ciel"],
+["J'ai demandé à la lune","Indochine",2002,"Écrite par Mickaël Furnon, du groupe Mickey 3D, elle relance la carrière du groupe.","lune|mer|pluie|nuit"],
+["Quelqu'un m'a dit","Carla Bruni",2002,"Une ballade chuchotée à la guitare : la rumeur d'un amour qui existerait encore.",""],
+["Respire","Mickey 3D",2003,"Un message écologique : un enfant hérite d'une planète abîmée par les adultes.",""],
+["Tout le bonheur du monde","Sinsemilia",2004,"Un groupe de reggae grenoblois adresse ses vœux à un enfant qui grandit.","bonheur|soleil|amour|temps"],
+["Saint-Denis","Grand Corps Malade",2006,"Un slam : une déclaration d'amour à une ville de la banlieue nord de Paris.",""],
+["Alors on danse","Stromae",2009,"Le travail, les factures, les soucis… et la fête pour oublier. Un succès dans toute l'Europe pour un artiste belge.","danse|chante|boit|rit"],
+["Je veux","Zaz",2010,"Une chanteuse à la voix éraillée refuse le luxe et choisit la liberté et la joie.",""],
+["Papaoutai","Stromae",2013,"Un enfant cherche son père absent : derrière le rythme dansant, une chanson très personnelle.",""],
+["Formidable","Stromae",2013,"Un clip tourné en caméra cachée : le chanteur semble ivre, à un arrêt de tram de Bruxelles.",""],
+["Dernière danse","Indila",2013,"Une voix envoûtante raconte la solitude et la douleur dans une grande ville.","danse|chance|valse|nuit"],
+["Bella","Maître Gims",2013,"Le premier grand succès en solo du rappeur, venu du groupe Sexion d'Assaut.",""],
+["Balance ton quoi","Angèle",2019,"Une chanson pop qui dénonce le sexisme ordinaire, avec humour.","quoi|nom|sac|cœur"],
+].map(([t,a,y,c,b],i)=>({i,t,a,y,c,b:b?b.split('|'):null}));
+
+const ERAS={all:[0,9999],old:[0,1969],mid:[1970,1989],new:[1990,9999]};
+const KINDS={artist:'Qui la chante ?',title:'Quelle chanson ?',blank:'Complétez le titre',decade:'Quelle décennie ?',older:'Laquelle est sortie la première ?'};
+const N=10,BEST='chansons-best-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const dec=y=>Math.floor(y/10)*10;
+const decName=d=>'Années '+(d%100===0?'2000':String(d%100).padStart(2,'0'));
+function best(){try{return JSON.parse(localStorage.getItem(BEST))||{}}catch(e){return{}}}
+
+let era='all',G=null;
+const pool=()=>SONGS.filter(s=>s.y>=ERAS[era][0]&&s.y<=ERAS[era][1]);
+
+// pick n items of arr (not s) closest in year to s, among those passing ok
+function near(s,arr,n,ok){return shuffle(arr.filter(x=>x!==s&&ok(x)).sort((p,q)=>Math.abs(p.y-s.y)-Math.abs(q.y-s.y)).slice(0,n+3)).slice(0,n)}
+
+function makeQ(s,kind,P){
+  if(kind==='artist'){
+    const seen=new Set([s.a]),w=[];
+    for(const x of shuffle(SONGS.slice()).sort((p,q)=>Math.abs(p.y-s.y)-Math.abs(q.y-s.y))){if(!seen.has(x.a)&&Math.abs(x.y-s.y)<=15){seen.add(x.a);w.push(x.a)}if(w.length===6)break}
+    return{kind,s,html:'<p class="ask">« '+esc(s.t)+' »</p><p class="sub">Une chanson sortie en '+s.y+'.</p>',good:s.a,opts:shuffle([s.a,...shuffle(w).slice(0,3)]).map(a=>({v:a,l:esc(a)}))};
+  }
+  if(kind==='title'){
+    const w=near(s,SONGS,3,x=>x.a!==s.a);
+    return{kind,s,html:'<p class="sub">Laquelle de ces chansons, sortie en '+s.y+', correspond à cette description ?</p><p class="clue">'+esc(s.c)+'</p>',good:s.t,opts:shuffle([s,...w]).map(x=>({v:x.t,l:esc(x.t)+'<small>'+esc(x.a)+'</small>'}))};
+  }
+  if(kind==='blank'){
+    const [word,...wr]=s.b,re=new RegExp('(^|[^\\p{L}])'+word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\d])','u');
+    const shown=esc(s.t).replace(re,(m,p)=>p+'<span class="gap" aria-label="mot manquant">&nbsp;</span>');
+    return{kind,s,html:'<p class="ask">'+shown+'</p><p class="sub">'+esc(s.a)+', '+s.y+'</p>',good:word,opts:shuffle([word,...wr]).map(x=>({v:x,l:esc(x)}))};
+  }
+  if(kind==='decade'){
+    const d=dec(s.y),cands=[d-40,d-30,d-20,d-10,d+10,d+20,d+30,d+40].filter(x=>x>=1930&&x<=2020);
+    const w=shuffle(cands).sort((p,q)=>Math.abs(p-d)-Math.abs(q-d)).slice(0,3);
+    return{kind,s,html:'<p class="ask">« '+esc(s.t)+' »</p><p class="sub">'+esc(s.a)+'</p>',good:String(d),opts:[d,...w].sort((p,q)=>p-q).map(x=>({v:String(x),l:decName(x)}))};
+  }
+  // older: the other song is at least 5 years apart, from the same pool when possible
+  const o=shuffle((P.length>10?P:SONGS).filter(x=>Math.abs(x.y-s.y)>=5&&Math.abs(x.y-s.y)<=25))[0]||SONGS.find(x=>Math.abs(x.y-s.y)>=5);
+  const first=s.y<o.y?s:o;
+  return{kind,s:first,other:s===first?o:s,html:'',good:first.t,opts:shuffle([s,o]).map(x=>({v:x.t,l:esc(x.t)+'<small>'+esc(x.a)+'</small>'}))};
+}
+
+function newGame(){
+  // 3 title-completion questions on songs that have one, then the 7 other kinds on other songs
+  const P=pool(),withB=shuffle(P.filter(s=>s.b)).slice(0,3),rest=shuffle(P.filter(s=>!withB.includes(s))).slice(0,N-withB.length);
+  const kinds=shuffle(['artist','artist','title','title','decade','decade','older','artist','title','decade']).slice(0,rest.length);
+  const qs=shuffle(withB.map(s=>makeQ(s,'blank',P)).concat(rest.map((s,i)=>makeQ(s,kinds[i],P))));
+  G={qs,i:0,score:0,ans:null};
+  render();
+}
+
+function render(){
+  const b=$('game');
+  if(!G){
+    const bs=best(),r=bs[era];
+    b.innerHTML='<div class="start"><p class="ask">Connaissez-vous la chanson française ?</p><p>Dix questions sur des chansons que tout le monde a fredonnées, de Piaf à Stromae : retrouver qui chante, compléter un titre, reconnaître une chanson à sa description, ou la situer dans le temps. Chaque réponse est suivie d\'une petite histoire de la chanson.</p>'
+      +(r!==undefined?'<p class="rec">Votre record pour cette époque : '+r+'/'+N+'</p>':'')
+      +'<button class="main" id="go">Commencer</button></div>';
+    $('go').onclick=newGame;$('go').focus({preventScroll:true});
+    return;
+  }
+  if(G.i>=G.qs.length){
+    const all=best(),rec=all[era]===undefined||G.score>all[era];
+    if(rec){all[era]=G.score;try{localStorage.setItem(BEST,JSON.stringify(all))}catch(e){}}
+    const msg=G.score===N?'Un sans-faute, bravo !':G.score>=8?'Excellent, vous connaissez vos classiques.':G.score>=5?'Pas mal du tout !':'Il est temps de réécouter quelques classiques.';
+    b.innerHTML='<div class="end"><h2>'+G.score+' / '+N+'</h2><p>'+msg+(rec&&G.score?' Nouveau record pour cette époque.':'')+'</p><div class="acts"><button class="main" id="again">Nouvelle partie</button><button id="back">Accueil</button></div></div>';
+    $('again').onclick=newGame;$('back').onclick=()=>{G=null;render()};$('again').focus({preventScroll:true});
+    return;
+  }
+  const q=G.qs[G.i],a=G.ans;
+  let h='<div class="bar"><span>Question '+(G.i+1)+' sur '+N+'</span><span>Score '+G.score+'</span></div><div class="prog"><i style="width:'+(G.i/N*100)+'%"></i></div>'
+    +'<p class="kind">'+KINDS[q.kind]+'</p>'+q.html+'<div class="opts">';
+  q.opts.forEach((o,k)=>{
+    const cls=a===null?'':o.v===q.good?' good':k===a?' bad':'';
+    h+='<button class="opt'+cls+'" data-k="'+k+'"'+(a!==null?' disabled':'')+'>'+o.l+'</button>';
+  });
+  h+='</div>';
+  if(a!==null){
+    const ok=q.opts[a].v===q.good,s=q.s;
+    const card=x=>'<div class="song"><b>'+esc(x.t)+'</b><div class="who">'+esc(x.a)+' · '+x.y+'</div><p>'+esc(x.c)+'</p><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(x.t+' '+x.a)+'" target="_blank" rel="noopener">Écouter ↗</a></div>';
+    h+='<div class="reveal"><div class="verdict'+(ok?'':' no')+'">'+(ok?'Bonne réponse !':'Raté : la bonne réponse est « '+esc(q.kind==='decade'?decName(+q.good):q.good)+' ».')+'</div>'+card(s)+(q.other?card(q.other):'')
+      +'<button class="main" id="next">'+(G.i+1<N?'Question suivante':'Voir le résultat')+'</button></div>';
+  }
+  b.innerHTML=h;
+  b.querySelectorAll('.opt:not([disabled])').forEach(o=>o.onclick=()=>{
+    const k=+o.dataset.k;G.ans=k;if(q.opts[k].v===q.good)G.score++;render();$('next').focus({preventScroll:true});
+  });
+  if(a!==null)$('next').onclick=()=>{G.i++;G.ans=null;render();const f=b.querySelector('.opt');if(f)f.focus({preventScroll:true});b.scrollIntoView({block:'nearest',behavior:'smooth'})};
+}
+
+function renderList(){
+  const by={};SONGS.forEach(s=>(by[dec(s.y)]=by[dec(s.y)]||[]).push(s));
+  $('list').innerHTML=Object.keys(by).sort().map(d=>'<div class="dec"><h3>'+(+d<1950?'Avant 1950':decName(+d))+'</h3><ul>'+by[d].map(s=>'<li><span>'+s.y+'</span> · <b>'+esc(s.t)+'</b>, '+esc(s.a)+'</li>').join('')+'</ul></div>').join('')
+    .replace(/<\/ul><\/div><div class="dec"><h3>Avant 1950<\/h3><ul>/g,'');
+}
+
+$('era').onchange=e=>{era=e.target.value;G=null;render()};
+renderList();render();
+</script>
+</body>
+</html>
