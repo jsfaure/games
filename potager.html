@@ -76,6 +76,35 @@ dialog .fam{opacity:.75;font-size:14px;margin:0 0 14px}
 .cal .c.cur{box-shadow:inset 0 0 0 2px var(--gold)}
 dialog .tip{background:rgba(0,0,0,.25);border-radius:12px;padding:12px 14px;margin:0 0 16px}
 dialog .close{float:right}
+.soil{margin-top:34px;scroll-margin-top:12px}
+.soil>h2{font:700 clamp(26px,4.5vw,36px)/1.1 'Libre Baskerville',Georgia,serif;margin:0 0 8px}
+.soil .intro{max-width:70ch;opacity:.9;margin:0 0 16px;font-size:17px}
+.season h3 .tag{font:600 12px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.07em;background:var(--gold);color:var(--blk);border-radius:6px;padding:5px 8px}
+.season .items{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 22px;margin:6px 0 14px}
+.season .items h4{margin:0 0 4px;font:700 16px/1.3 Inter,sans-serif;color:var(--gold)}
+.season .items p{margin:0;font-size:15px}
+.seasons{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.seasons button{min-height:34px;font-size:13px;padding:0 12px}
+.seasons button[aria-pressed=true]{background:var(--gold);color:var(--blk);border-color:var(--gold)}
+.garden{background:rgba(0,0,0,.22);border-radius:12px;padding:10px 14px 10px 14px}
+.garden b{display:block;margin-bottom:4px}
+.garden ul{margin:0;padding-left:20px}
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:14px;align-items:start}
+.topic{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:16px;padding:0}
+.topic summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:center;-webkit-user-select:none;user-select:none}
+.topic summary::-webkit-details-marker{display:none}
+.topic summary .e{font-size:30px;line-height:1}
+.topic summary b{display:block;font:700 17px/1.25 'Libre Baskerville',Georgia,serif}
+.topic summary small{display:block;opacity:.8;font-size:13px;line-height:1.35;margin-top:2px}
+.topic summary::after{content:'+';margin-left:auto;font:700 22px/1 Inter,sans-serif;opacity:.7}
+.topic[open] summary::after{content:'−'}
+.topic summary:focus-visible{outline:3px solid var(--gold);outline-offset:-3px;border-radius:16px}
+.topic .body{padding:0 16px 16px;font-size:15px}
+.topic .body p{margin:0 0 10px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 12px;font-size:13px}
+.flow span{background:var(--card);color:var(--blk);border-radius:8px;padding:6px 9px;font-weight:600}
+.flow span.loss{background:#f3c1c4}
+.flow i{font-style:normal;opacity:.8}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -83,7 +112,7 @@ dialog .close{float:right}
 <div class="wrap">
 <header>
   <h1>Potager<small>Le jardin au fil des mois</small></h1>
-  <div class="ctl"><a class="btn" href="index.html">Menu</a></div>
+  <div class="ctl"><a class="btn" href="#sol">La vie du sol</a><a class="btn" href="index.html">Menu</a></div>
 </header>
 <div class="month">
   <button id="prev" aria-label="Mois précédent">‹</button>
@@ -101,6 +130,12 @@ dialog .close{float:right}
   <div class="box"><h3>Le mot du jardinier</h3><p class="mot" id="mot"></p></div>
   <div class="box quizbox" id="quiz"></div>
 </div>
+<section class="soil" id="sol">
+  <h2>Comprendre la vie du sol</h2>
+  <p class="intro">Sous nos pieds, un sol vivant fourmille d'organismes : vers de terre, insectes, champignons, bactéries par milliards. Ce sont eux qui transforment les feuilles mortes et le compost en nourriture pour les plantes. Leur activité suit les saisons : chaleur, froid, pluie et sécheresse changent ce qui se passe sous terre.</p>
+  <div class="box season" id="season"></div>
+  <div class="topics" id="topics"></div>
+</section>
 </div>
 <dialog id="fiche" aria-labelledby="fname"><button class="close" id="fclose" aria-label="Fermer">✕</button><h2 id="fname"></h2><p class="fam" id="ffam"></p><div class="cal" id="fcal"></div><div class="tip" id="ftip"></div></dialog>
 <script>
@@ -205,6 +240,128 @@ const QS=[
 ['Pourquoi les fèves attirent-elles l\'attention des jardiniers au printemps ?','Les pucerons noirs s\'installent au bout des tiges',['Elles fleurissent en hiver','Elles grimpent sur les murs','Elles sont toxiques crues'],"On pince l'extrémité des tiges quand les gousses se forment : les pucerons, qui aiment ces jeunes pousses tendres, ont moins de prise.",[4,5,6]],
 ];
 
+
+// ---- la vie du sol ----
+const SEASONS={
+hiver:{nom:'hiver',mois:[12,1,2],titre:'Sous terre en hiver : la vie ralentit, l\'eau emporte',
+ items:[
+ ['La vie tourne au ralenti',"Bactéries et champignons dépendent de la température : dans un sol froid, autour de 5 °C et moins, leur activité devient très faible. La matière organique se décompose à peine, et peu d'éléments nutritifs sont libérés. Les vers de terre descendent sous la zone de gel."],
+ ['Les nitrates partent avec la pluie',"Le nitrate, la forme d'azote que les plantes absorbent le mieux, se dissout dans l'eau et n'est pas retenu par le sol. Les pluies d'hiver l'entraînent en profondeur, hors de portée des racines, jusqu'aux nappes d'eau. Un sol nu en hiver perd donc une partie de sa fertilité."],
+ ['Le gel travaille pour vous',"L'eau augmente de volume en gelant. Dans les mottes de terre, elle les fait éclater : après des alternances de gel et de dégel, une terre argileuse retournée grossièrement à l'automne devient fine et facile à travailler."],
+ ['Les auxiliaires hivernent',"Coccinelles regroupées sous les écorces, carabes sous les pierres, reines de bourdons enterrées : beaucoup d'insectes utiles passent l'hiver au jardin, dans les abris qu'on veut bien leur laisser."]],
+ jardin:["Couvrir le sol (paillis, engrais vert) pour garder l'azote et protéger la terre de la pluie","Ne pas marcher sur une terre gelée ou détrempée","Laisser tas de feuilles, tiges creuses et vieux bois comme abris"]},
+printemps:{nom:'printemps',mois:[3,4,5],titre:'Sous terre au printemps : le grand réveil',
+ items:[
+ ['La minéralisation redémarre',"Quand le sol se réchauffe, bactéries et champignons se remettent à décomposer la matière organique. Ils libèrent de l'ammonium, que d'autres bactéries transforment en nitrate : un afflux d'azote arrive juste au moment où les plantes démarrent."],
+ ['Les vers de terre en pleine activité',"Douceur et humidité : c'est leur saison préférée. Ils creusent, avalent terre et débris, et déposent en surface leurs turricules, de petits tortillons de terre très fertile."],
+ ['Racines et alliances',"Chaque jeune plant développe ses racines et noue des associations avec les champignons du sol, les mycorhizes. Les légumineuses forment leurs nodosités, où des bactéries captent l'azote de l'air."],
+ ['Pucerons d\'abord, prédateurs ensuite',"Les pucerons se multiplient dès les premières chaleurs. Leurs prédateurs, coccinelles, syrphes, chrysopes, arrivent avec quelques semaines de décalage. Patience : traiter tue aussi les auxiliaires qui allaient faire le travail."]],
+ jardin:["Ameublir sans retourner, par exemple à la grelinette, pour ne pas bouleverser les couches du sol","Ne pas enfouir de paille ou de copeaux juste avant de semer : cela provoque une « faim d'azote »","Attendre que la terre soit réchauffée pour semer les légumes frileux"]},
+ete:{nom:'été',mois:[6,7,8],titre:'Sous terre en été : chaleur, soif et prédateurs',
+ items:[
+ ['Le sol travaille… tant qu\'il a de l\'eau',"Chaleur et humidité donnent l'activité biologique la plus intense de l'année. Mais dès que le sol se dessèche, elle s'arrête presque : sans eau, les micro-organismes ne peuvent plus rien transformer."],
+ ['Les vers de terre font la sieste',"Pendant la sécheresse, beaucoup de vers de terre descendent en profondeur, s'enroulent en boule dans une petite cavité et attendent le retour de la pluie, au repos."],
+ ['Des racines profondes',"Les plantes vont chercher l'eau en profondeur. Un arrosage copieux mais espacé les y encourage ; de petits arrosages fréquents, au contraire, gardent les racines en surface, là où le sol sèche le plus vite."],
+ ['Le pic des insectes',"Pollinisateurs et auxiliaires sont au maximum. Les bourdons font vibrer les fleurs de tomate pour en libérer le pollen ; la nuit, les carabes chassent limaces et œufs de limaces."]],
+ jardin:["Pailler : sous le paillis, la terre reste fraîche et la vie du sol continue","Arroser au pied, abondamment et moins souvent","Laisser en terre les racines des pois et des fèves après la récolte : leurs nodosités enrichissent le sol"]},
+automne:{nom:'automne',mois:[9,10,11],titre:'Sous terre en automne : le festin des décomposeurs',
+ items:[
+ ['Les feuilles mortes descendent sous terre',"Avec le retour de la pluie, les vers de terre reprennent leur activité. Les plus gros, les vers anéciques, remontent la nuit tirer les feuilles mortes dans leurs galeries pour les manger."],
+ ['La saison des champignons',"Les champignons sont les seuls grands décomposeurs du bois et des feuilles dures, riches en lignine. Les champignons qu'on voit pousser ne sont que leurs « fruits » : l'essentiel vit sous terre, sous forme de filaments."],
+ ['Fabrication de l\'humus',"Ce que vers, insectes, champignons et bactéries n'ont pas totalement consommé devient de l'humus, une matière sombre et stable qui retient l'eau et les éléments nutritifs."],
+ ['Piéger l\'azote avant l\'hiver',"Après les récoltes, il reste souvent des nitrates dans le sol. Un engrais vert semé à temps les absorbe avant que les pluies d'hiver ne les emportent, puis les rendra au sol en se décomposant."]],
+ jardin:["Semer un engrais vert sur les parcelles libérées (phacélie, moutarde, seigle…)","Étaler les feuilles mortes en paillis plutôt que de les jeter","Lancer un compost en mélangeant matières brunes (feuilles, carton) et vertes (épluchures, tontes)"]},
+};
+const seasonOf=m=>Object.keys(SEASONS).find(k=>SEASONS[k].mois.includes(m));
+
+const TOPICS=[
+['🪱','Les vers de terre','Les grands laboureurs du sol',
+ ["Dans une prairie, leur masse peut dépasser une tonne par hectare : ce sont souvent les animaux du sol les plus importants. Darwin leur a consacré son dernier livre, en 1881.",
+  "On en distingue trois grands groupes. Les <b>épigés</b>, petits et rouges, vivent en surface et dans le compost. Les <b>endogés</b>, pâles, vivent dans la terre qu'ils avalent en creusant des galeries horizontales. Les <b>anéciques</b>, les plus gros, creusent des galeries verticales qui peuvent descendre à plus d'un mètre et remontent la nuit chercher des feuilles.",
+  "En digérant terre et débris, ils produisent des turricules plus riches en éléments disponibles que la terre autour. Leurs galeries laissent passer l'eau, l'air et les racines."],
+ ["Éviter de retourner profondément la terre","Pailler et apporter du compost : c'est leur nourriture","Ne pas tasser le sol en marchant dessus"]],
+['🔄','Le cycle de l\'azote','Comment l\'azote passe de l\'air à l\'assiette',
+ ["L'azote est l'élément dont les plantes ont le plus besoin pour faire des feuilles. L'air en contient 78 %, mais sous une forme que les plantes ne savent pas utiliser. Elles absorbent l'azote du sol sous deux formes : l'<b>ammonium</b> et surtout le <b>nitrate</b>.",
+  "<div class=\"flow\"><span>Feuilles, racines, compost</span><i>→ décomposeurs →</i><span>Ammonium NH₄⁺</span><i>→ bactéries →</i><span>Nitrate NO₃⁻</span><i>→</i><span>Racines des plantes</span><i>ou</i><span class=\"loss\">Lessivé par la pluie</span></div>",
+  "Les légumineuses, pois, haricots, fèves, trèfle, ont une autre ressource : dans de petites boules sur leurs racines, les <b>nodosités</b>, vivent des bactéries appelées rhizobiums qui captent l'azote de l'air. Une nodosité active est rose à l'intérieur.",
+  "Attention à la <b>faim d'azote</b> : si l'on enfouit beaucoup de matière riche en carbone et pauvre en azote, paille, copeaux, sciure, les micro-organismes qui la décomposent puisent l'azote du sol pour eux-mêmes. Les légumes voisins jaunissent pendant quelques semaines."],
+ ["Cultiver des légumineuses avant les légumes gourmands, comme les choux","Garder le sol couvert en hiver pour ne pas perdre les nitrates","Laisser la paille et les copeaux en surface, en paillis, plutôt que de les enfouir"]],
+['🌱','Les racines et la rhizosphère','La zone où les racines nourrissent les microbes',
+ ["Les racines ne font pas que puiser : elles libèrent dans le sol des sucres, des acides et un mucilage gluant. Ces exsudats nourrissent une foule de micro-organismes dans les quelques millimètres autour de la racine, la <b>rhizosphère</b>. En échange, ces microbes libèrent des éléments nutritifs et protègent la plante de certaines maladies.",
+  "L'eau et les minéraux entrent surtout par les <b>poils absorbants</b>, des extensions microscopiques et très fragiles près de la pointe des racines. Ils sont arrachés quand on arrache un plant sans sa motte.",
+  "Quand les racines meurent, elles laissent dans le sol de la matière organique et de fins canaux où l'eau et l'air circulent."],
+ ["Repiquer avec la motte pour ne pas casser les poils absorbants","Arroser copieusement et moins souvent pour des racines profondes","Couper les engrais verts au ras du sol et laisser leurs racines en terre"]],
+['🍄','Champignons et mycorhizes','Un réseau souterrain d\'entraide',
+ ["Une <b>mycorhize</b> est une association entre une racine et un champignon. Plus de 80 % des plantes terrestres en forment. Les filaments du champignon explorent un volume de sol bien plus grand que les racines et rapportent à la plante de l'eau et du phosphore. En échange, la plante lui fournit des sucres issus de la photosynthèse.",
+  "Au potager, il y a des exceptions : les choux, radis et navets (Brassicacées), les épinards et les betteraves n'en forment pas ou presque pas. Tomates, poireaux, courges, haricots, eux, en profitent largement.",
+  "D'autres champignons sont des décomposeurs : ce sont eux qui viennent à bout du bois et des feuilles dures. Leurs filaments collent aussi les grains de terre entre eux et donnent au sol sa structure grumeleuse."],
+ ["Travailler le sol le moins possible : bêcher déchire les réseaux de filaments","Pailler avec du bois raméal fragmenté (BRF), qui nourrit les champignons","Éviter de laisser la terre nue longtemps"]],
+['🟤','L\'humus et le garde-manger du sol','Pourquoi un sol sombre est un sol riche',
+ ["L'<b>humus</b> est la matière organique stable qui reste après la décomposition : il donne à la terre sa couleur sombre et peut retenir plusieurs fois son poids d'eau.",
+  "Dans le sol, les fines particules d'argile et l'humus s'associent, liés notamment par le calcium : c'est le <b>complexe argilo-humique</b>. Chargé négativement, il retient comme un aimant les éléments nutritifs chargés positivement, potassium, calcium, magnésium, ammonium, et les relâche peu à peu vers les racines.",
+  "Le nitrate, lui, est chargé négativement : il n'est pas retenu, c'est pourquoi la pluie l'emporte si facilement."],
+ ["Apporter du compost chaque année pour entretenir l'humus","Préférer des apports réguliers et modérés plutôt qu'une grosse dose"]],
+['🦠','Bactéries et micro-organismes','Des milliards d\'ouvriers invisibles',
+ ["Un seul gramme de terre de jardin peut contenir des centaines de millions de bactéries, appartenant à des milliers d'espèces, dont la plupart n'ont jamais été étudiées.",
+  "Ce sont elles qui transforment l'ammonium en nitrate, qui captent l'azote de l'air dans les nodosités, et qui décomposent une grande partie des débris. Certaines produisent des antibiotiques : la streptomycine a été découverte dans une bactérie du sol.",
+  "L'odeur de terre mouillée après la pluie vient d'ailleurs d'une molécule fabriquée par des bactéries du sol, la géosmine."],
+ ["Un sol ni trop sec ni gorgé d'eau, et bien aéré, convient à la plupart d'entre elles","Le compost apporte à la fois de la nourriture et des micro-organismes"]],
+['🐜','La petite faune du sol','Collemboles, cloportes, carabes et compagnie',
+ ["Les <b>collemboles</b>, minuscules et sauteurs, et les <b>acariens</b> grignotent débris et filaments de champignons. Les <b>cloportes</b>, qui sont des crustacés, et les iules, des mille-pattes, déchiquettent les feuilles mortes : ils préparent le travail des micro-organismes.",
+  "D'autres sont des chasseurs : les <b>carabes</b>, de grands coléoptères nocturnes, mangent limaces et œufs de limaces ; les lithobies et les staphylins chassent les petits animaux du sol.",
+  "Dans le compost, on rencontre souvent de grosses larves blanches. Celle de la <b>cétoine</b> est utile : elle a de petites pattes et se déplace sur le dos. Celle du <b>hanneton</b>, qui mange les racines, a de grandes pattes et reste couchée sur le côté."],
+ ["Laisser un tas de bois ou quelques pierres comme abris","Ne pas utiliser d'insecticides, qui tuent aussi les auxiliaires","Remettre dans le compost les larves de cétoine trouvées"]],
+['🐝','Insectes pollinisateurs et auxiliaires','Les alliés qui volent',
+ ["Courgettes, courges, concombres et melons portent des fleurs mâles et des fleurs femelles séparées : sans insectes pour transporter le pollen, pas de fruits. Les fraisiers en profitent aussi. Les tomates peuvent se féconder seules, mais les bourdons, en faisant vibrer leurs fleurs, améliorent la fécondation.",
+  "La plupart des abeilles sauvages ne vivent pas en ruche : elles sont solitaires et beaucoup creusent leur nid dans le sol, sur des zones de terre nue et ensoleillée.",
+  "Contre les pucerons, les meilleurs alliés sont les larves de <b>coccinelles</b>, de <b>syrphes</b> (des mouches qui ressemblent à de petites guêpes) et de <b>chrysopes</b>, chacune capable de dévorer de nombreux pucerons par jour."],
+ ["Semer des fleurs dans le potager : phacélie, bourrache, soucis, capucines","Garder un petit coin de terre nue et ensoleillée pour les abeilles terricoles","Accepter quelques pucerons : ils nourrissent les auxiliaires"]],
+['💧','L\'eau et l\'air du sol','Un sol, c\'est à moitié du vide',
+ ["Dans un bon sol, à peu près la moitié du volume est fait de vides, les pores, remplis d'eau et d'air. Les racines et la plupart des organismes du sol respirent : sans air, ils s'asphyxient.",
+  "Un sol tassé perd ses pores ; un sol gorgé d'eau n'a plus d'air. Sur une terre nue, la pluie forme aussi une croûte de surface, la battance, qui gêne la levée des graines et l'infiltration de l'eau."],
+ ["Cultiver en planches et marcher seulement dans les allées","Ne pas travailler une terre détrempée","Pailler pour protéger la surface de la pluie et du soleil"]],
+['🌍','Le sol et le carbone','Un réservoir géant sous nos pieds',
+ ["Les plantes captent le gaz carbonique de l'air pour fabriquer leurs sucres. Une partie de ce carbone passe dans le sol par les racines et les débris, et finit en partie stockée dans l'humus. À l'échelle de la planète, les sols contiennent plus de carbone que l'atmosphère et la végétation réunies.",
+  "Retourner profondément la terre expose la matière organique à l'air et accélère sa décomposition : une partie du carbone repart dans l'atmosphère. Former quelques centimètres de sol prend des siècles ; on peut les perdre en quelques années."],
+ ["Couvrir le sol et lui apporter de la matière organique","Limiter le travail profond de la terre"]],
+];
+
+// soil quiz: [question, good, wrongs, explanation, months]
+const SOILQ=[
+['Sous quelle forme l\'azote est-il facilement emporté par la pluie ?','Le nitrate',['L\'azote de l\'air','L\'humus','Les nodosités'],"Le nitrate se dissout dans l'eau et n'est pas retenu par le sol : les pluies d'hiver l'entraînent vers les nappes.",[10,11,12,1,2]],
+['Où vivent les bactéries qui captent l\'azote de l\'air pour les légumineuses ?','Dans des nodosités sur leurs racines',['Sur leurs feuilles','Dans leurs fleurs','Dans le compost uniquement'],"Les rhizobiums vivent dans les nodosités des pois, haricots et fèves. Une nodosité active est rose à l'intérieur.",[3,4,5,6]],
+['Qu\'est-ce qu\'une mycorhize ?','Une association entre une racine et un champignon',['Une maladie des racines','Une sorte de ver de terre','Un engrais chimique'],"Le champignon apporte eau et phosphore ; la plante lui fournit des sucres.",[3,4,5,9,10]],
+['Lequel de ces légumes ne forme pas de mycorhizes ?','Le chou',['La tomate','Le poireau','Le haricot'],"Les Brassicacées (choux, radis, navets), ainsi que les épinards et les betteraves, n'en forment pas ou presque pas.",[3,4,5,6]],
+['Pourquoi enfouir de la paille fraîche peut-il faire jaunir les légumes ?','Les microbes qui la décomposent consomment l\'azote du sol',['La paille est toxique','Elle empêche l\'eau de passer','Elle attire les pucerons'],"C'est la « faim d'azote ». En paillis, à la surface, la paille ne pose pas ce problème.",[3,4,5]],
+['Que font les vers de terre anéciques la nuit ?','Ils tirent des feuilles mortes dans leurs galeries',['Ils dorment à la surface','Ils pondent dans les fleurs','Ils mangent les racines des légumes'],"Ils remontent la nuit chercher des feuilles et les entraînent sous terre, où elles seront décomposées.",[9,10,11,3,4]],
+['Que font beaucoup de vers de terre pendant un été très sec ?','Ils s\'enroulent au repos en profondeur',['Ils remontent à la surface','Ils meurent tous','Ils se mettent à manger des insectes'],"Ils attendent le retour de la pluie dans une petite cavité, enroulés sur eux-mêmes.",[6,7,8]],
+['D\'où vient l\'odeur de terre après la pluie ?','D\'une molécule produite par des bactéries du sol',['Des vers de terre qui sortent','De la pluie elle-même','Des racines qui pourrissent'],"Cette molécule s'appelle la géosmine. Notre nez la détecte à des concentrations infimes.",[]],
+['Que retient le complexe argilo-humique ?','Des éléments nutritifs comme le potassium ou le calcium',['Les nitrates','Les vers de terre','La lumière du soleil'],"Chargé négativement, il retient les éléments chargés positivement et les relâche peu à peu. Les nitrates, eux, ne sont pas retenus.",[]],
+['Pourquoi couvrir le sol en hiver ?','Pour que la pluie n\'emporte pas les nitrates et ne l\'abîme pas',['Pour qu\'il gèle plus vite','Pour empêcher les vers de sortir','Ça n\'a aucun intérêt'],"Un engrais vert ou un paillis absorbe les nitrates, protège la structure du sol et nourrit sa vie.",[10,11,12,1,2]],
+['Comment reconnaître une larve de cétoine, utile dans le compost ?','Elle se déplace sur le dos',['Elle est verte','Elle vole déjà','Elle a des grandes pinces'],"La larve de hanneton, qui mange les racines, a de grandes pattes et reste couchée sur le côté.",[]],
+['Les larves de quel insecte, qui ressemble à une petite guêpe, dévorent les pucerons ?','Le syrphe',['Le frelon','Le doryphore','La piéride'],"Le syrphe adulte butine les fleurs ; ses larves sont de redoutables mangeuses de pucerons.",[4,5,6,7]],
+['Pourquoi la vie du sol ralentit-elle en hiver ?','Parce que le sol est froid',['Parce qu\'il fait nuit plus tôt','Parce qu\'il n\'y a plus de vers','Parce que l\'eau manque'],"Bactéries et champignons dépendent de la température : dans un sol froid, leur activité devient très faible.",[12,1,2]],
+['Quelle part de l\'air est faite d\'azote ?','Environ 78 %',['Environ 21 %','Environ 1 %','Environ 50 %'],"Les plantes ne peuvent pas utiliser directement cet azote de l'air, sauf les légumineuses grâce à leurs bactéries.",[]],
+['Qui décompose surtout le bois et les feuilles dures ?','Les champignons',['Les vers de terre','Les pucerons','Les racines'],"Les champignons sont les principaux décomposeurs de la lignine, le constituant dur du bois.",[9,10,11]],
+['Quelle part du volume d\'un bon sol est faite de vides remplis d\'eau et d\'air ?','Environ la moitié',['Presque rien','Environ un dixième','Plus des neuf dixièmes'],"Ces pores laissent respirer racines et organismes. Un sol tassé ou détrempé les perd.",[]],
+['Pourquoi le gel est-il utile sur une terre argileuse retournée ?','L\'eau gonfle en gelant et fait éclater les mottes',['Il tue toutes les bactéries','Il ajoute de l\'azote','Il fait fondre l\'argile'],"Après plusieurs gels et dégels, les grosses mottes deviennent une terre fine.",[11,12,1,2]],
+];
+function soilQuestions(){
+  const near=SOILQ.filter(q=>q[4].includes(M)),gen=SOILQ.filter(q=>!q[4].length),rest=SOILQ.filter(q=>q[4].length&&!q[4].includes(M));
+  return shuffle(shuffle(near.slice()).slice(0,3).concat(shuffle(gen.slice()),shuffle(rest.slice())).slice(0,5)).map(q=>({q:q[0],a:q[1],w:q[2],x:q[3],opts:shuffle([q[1],...q[2]])}));
+}
+
+let SEA=null;
+function renderSoil(){
+  const k=SEA||seasonOf(M),se=SEASONS[k],cur=seasonOf(M);
+  $('season').innerHTML='<div class="seasons" role="group" aria-label="Saison">'+Object.keys(SEASONS).map(x=>'<button data-s="'+x+'" aria-pressed="'+(x===k)+'">'+SEASONS[x].nom[0].toUpperCase()+SEASONS[x].nom.slice(1)+(x===cur?' · '+MOIS[M-1]:'')+'</button>').join('')+'</div>'
+    +'<h3><span class="tag">'+se.nom+'</span>'+(t=>t[0].toUpperCase()+t.slice(1))(se.titre.replace(/^Sous terre en [^:]+: /,''))+'</h3>'
+    +'<div class="items">'+se.items.map(i=>'<div><h4>'+i[0]+'</h4><p>'+i[1]+'</p></div>').join('')+'</div>'
+    +'<div class="garden"><b>Au jardin, en '+se.nom+'</b><ul>'+se.jardin.map(j=>'<li>'+j+'</li>').join('')+'</ul></div>';
+  $('season').querySelectorAll('.seasons button').forEach(b=>b.onclick=()=>{SEA=b.dataset.s;renderSoil()});
+  if(!$('topics').children.length)$('topics').innerHTML=TOPICS.map(t=>'<details class="topic"><summary><span class="e" aria-hidden="true">'+t[0]+'</span><span><b>'+t[1]+'</b><small>'+t[2]+'</small></span></summary><div class="body">'+t[3].map(p=>p.startsWith('<div')?p:'<p>'+p+'</p>').join('')+'<div class="garden"><b>Au jardin</b><ul>'+t[4].map(j=>'<li>'+j+'</li>').join('')+'</ul></div></div></details>').join('');
+}
+
 const $=id=>document.getElementById(id);
 const NOW=new Date().getMonth()+1;
 let M=NOW,quiz=null;
@@ -229,7 +386,7 @@ function render(){
   $('plant').innerHTML=chips(VEG.filter(v=>v.pl.has(M)));
   $('harv').innerHTML=chips(VEG.filter(v=>v.ha.has(M)));
   $('mot').innerHTML='<b>'+md.mot[0]+'</b> : '+md.mot[1];
-  quiz=null;renderQuiz();
+  quiz=null;renderQuiz();SEA=null;renderSoil();
 }
 
 function fiche(i){
@@ -248,7 +405,8 @@ function fiche(i){
 }
 
 // quiz: questions drawn from this month's calendar, completed with hand-written questions about techniques
-function genQuestions(){
+function genQuestions(mode){
+  if(mode==='sol')return soilQuestions();
   const out=[],m=MOIS[M-1];
   const kinds=[
     ['ha','Lequel de ces légumes peut-on récolter en '+m+' ?','se récolte en '+m],
@@ -269,23 +427,26 @@ function genQuestions(){
   return shuffle(out).map(q=>({...q,opts:shuffle([q.a,...q.w])}));
 }
 function best(){try{return JSON.parse(localStorage.getItem(QKEY))||{}}catch(e){return{}}}
+function startQuiz(mode){quiz={mode,qs:genQuestions(mode),i:0,score:0,answered:null};renderQuiz();$('quiz').scrollIntoView({block:'nearest',behavior:'smooth'})}
 function renderQuiz(){
-  const b=$('quiz'),bs=best()[M];
+  const b=$('quiz'),all=best();
   if(!quiz){
-    b.innerHTML='<h3 style="justify-content:center">Quiz de '+MOIS[M-1]+'</h3><p>Cinq questions sur ce qu\'on fait au potager ce mois-ci, avec une explication après chaque réponse.'+(bs!==undefined?' Votre meilleur score ce mois-ci : '+bs+'/5.':'')+'</p><button class="main" id="qstart">Commencer le quiz</button>';
-    $('qstart').onclick=()=>{quiz={qs:genQuestions(),i:0,score:0,answered:null};renderQuiz()};
+    const bm=all[M],bs=all.sol;
+    b.innerHTML='<h3 style="justify-content:center">Quiz</h3><p>Cinq questions, avec une explication après chaque réponse.'+(bm!==undefined?' Meilleur score en '+MOIS[M-1]+' : '+bm+'/5.':'')+(bs!==undefined?' Vie du sol : '+bs+'/5.':'')+'</p><div class="acts" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center"><button class="main" id="qstart">Quiz de '+MOIS[M-1]+'</button><button id="qsoil">Quiz : la vie du sol</button></div>';
+    $('qstart').onclick=()=>startQuiz('mois');$('qsoil').onclick=()=>startQuiz('sol');
     return;
   }
+  const key=quiz.mode==='sol'?'sol':M,title=quiz.mode==='sol'?'Quiz de la vie du sol':'Quiz de '+MOIS[M-1];
   if(quiz.i>=quiz.qs.length){
-    const all=best(),rec=all[M]===undefined||quiz.score>all[M];
-    if(rec){all[M]=quiz.score;try{localStorage.setItem(QKEY,JSON.stringify(all))}catch(e){}}
-    const msg=quiz.score===5?'Parfait, vous avez la main verte !':quiz.score>=3?'Bien joué !':'Relisez le mois et réessayez.';
-    b.innerHTML='<h3 style="justify-content:center">Quiz de '+MOIS[M-1]+' : '+quiz.score+'/5</h3><p>'+msg+(rec&&quiz.score?' Nouveau record pour ce mois.':'')+'</p><button class="main" id="qagain">Nouvelles questions</button>';
-    $('qagain').onclick=()=>{quiz={qs:genQuestions(),i:0,score:0,answered:null};renderQuiz()};
+    const rec=all[key]===undefined||quiz.score>all[key];
+    if(rec){all[key]=quiz.score;try{localStorage.setItem(QKEY,JSON.stringify(all))}catch(e){}}
+    const msg=quiz.score===5?(quiz.mode==='sol'?'Parfait, vous connaissez votre sol !':'Parfait, vous avez la main verte !'):quiz.score>=3?'Bien joué !':(quiz.mode==='sol'?'Relisez « Comprendre la vie du sol » et réessayez.':'Relisez le mois et réessayez.');
+    b.innerHTML='<h3 style="justify-content:center">'+title+' : '+quiz.score+'/5</h3><p>'+msg+(rec&&quiz.score?' Nouveau record.':'')+'</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center"><button class="main" id="qagain">Nouvelles questions</button><button id="qback">Retour</button></div>';
+    $('qagain').onclick=()=>startQuiz(quiz.mode);$('qback').onclick=()=>{quiz=null;renderQuiz()};
     return;
   }
   const q=quiz.qs[quiz.i],ans=quiz.answered;
-  let h='<div class="q"><div class="n">Question '+(quiz.i+1)+' sur '+quiz.qs.length+' · score '+quiz.score+'</div><h4>'+esc(q.q)+'</h4><div class="opts">';
+  let h='<div class="q"><div class="n">'+title+' · question '+(quiz.i+1)+' sur '+quiz.qs.length+' · score '+quiz.score+'</div><h4>'+esc(q.q)+'</h4><div class="opts">';
   q.opts.forEach((o,k)=>{
     const cls=ans===null?'':o===q.a?' good':k===ans?' bad':'';
     h+='<button class="opt'+cls+'" data-k="'+k+'"'+(ans!==null?' disabled':'')+'>'+esc(o)+'</button>';
