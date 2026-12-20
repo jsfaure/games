@@ -6,6 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Solitaire">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#145232">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a2619">
 <title>Solitaire Klondike</title>
 <meta name="claude:search" content="Jeu de solitaire Klondike jouable au doigt sur iPad, iPhone ou ordinateur. On glisse les cartes ou on les touche pour les envoyer automatiquement à la bonne place, avec annulation, pioche d'une ou trois cartes, compteur de coups et chronomètre. Tapis de feutre vert et cartes classiques, comme le solitaire de Windows.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -273,5 +278,6 @@ function start(d){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
 </body>
 </html>

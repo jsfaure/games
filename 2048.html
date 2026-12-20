@@ -6,6 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="2048">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#0f3037">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#06171b">
 <title>2048</title>
 <meta name="claude:search" content="Jeu 2048 jouable au doigt sur iPad, iPhone ou ordinateur : on glisse pour déplacer les tuiles numérotées d'une grille de 4 sur 4 et fusionner les tuiles identiques jusqu'à obtenir 2048. Score, record, annulation et sauvegarde de la partie. Grille sombre bleu-vert avec des tuiles qui passent du blanc à l'orange puis à l'or.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -214,5 +219,6 @@ function start(d){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
 </body>
 </html>

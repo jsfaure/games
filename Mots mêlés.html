@@ -6,6 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mots mêlés">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef2fb">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1630">
 <title>Mots mêlés</title>
 <meta name="claude:search" content="Jeu de mots mêlés en français jouable au doigt sur iPad, iPhone ou ordinateur : on retrouve des mots cachés dans une grille de lettres en les surlignant. Thèmes de culture (écrivains, peintres, compositeurs, mythologie, capitales) et de la vie quotidienne, trois niveaux de difficulté, indices et chronomètre. Grille blanche à l'encre bleu marine et traits de surligneur colorés.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -270,5 +275,6 @@ function start(d){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
 </body>
 </html>
