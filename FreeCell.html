@@ -27,6 +27,7 @@ button{cursor:pointer}button:active,a.btn:active{background:rgba(0,0,0,.4)}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}button:disabled{opacity:.4}
 button:focus-visible,input:focus-visible,a.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -70,7 +71,7 @@ h1 small{display:block;font:400 13px/1.4 Inter,sans-serif;opacity:.75;margin-top
 .c .t{display:flex;justify-content:space-between;align-items:baseline;padding:5% 8% 0;font-weight:700;font-size:calc(var(--cw)*.27);line-height:1}
 .c .t i{font-style:normal;font-size:.9em}
 .c .m{position:absolute;inset:28% 0 0;display:grid;place-items:center;font-size:calc(var(--cw)*.55);line-height:1}
-.c .m.fg{inset:24% 8% 5%;display:block}
+.c .m.fg{inset:24% 8% 5%}
 .c .m.fg svg{width:100%;height:100%;display:block}
 .c.drag{transition:none;box-shadow:0 10px 22px rgba(0,0,0,.45)}
 </style>
