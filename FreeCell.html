@@ -17,9 +17,10 @@
 html{background:var(--felt2)}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse 120% 80% at 50% 20%,var(--felt),var(--felt2));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left))}
 .wrap{max-width:1100px;margin:0 auto}
-button,input{font:600 16px/1 Inter,system-ui,sans-serif;color:var(--ink);background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px}
-button{cursor:pointer}button:active{background:rgba(0,0,0,.4)}button:disabled{opacity:.4}
-button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button,input,a.btn{font:600 16px/1 Inter,system-ui,sans-serif;color:var(--ink);background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px}
+button{cursor:pointer}button:active,a.btn:active{background:rgba(0,0,0,.4)}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible,a.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -45,6 +46,7 @@ h1 small{display:block;font:400 13px/1.4 Inter,sans-serif;opacity:.75;margin-top
     <button id="restart">Recommencer</button>
     <button id="choose">N° de partie</button>
     <button id="new">Nouvelle partie</button>
+    <a class="btn" href="index.html">Menu</a>
   </div>
 </header>
 <form id="pick">
