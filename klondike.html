@@ -47,6 +47,7 @@ h1 small{display:block;font:400 13px/1.4 Inter,sans-serif;opacity:.75;margin-top
     <button id="finish" hidden>Terminer</button>
     <button id="undo">Annuler</button>
     <button id="mode">Pioche : 1</button>
+    <button id="winb" title="Ne proposer que des donnes dont on a vérifié qu'elles peuvent être gagnées">Donnes : gagnables</button>
     <button id="new">Nouvelle partie</button>
     <a class="btn" href="index.html">Menu</a>
   </div>
@@ -78,11 +79,15 @@ details p{margin:8px 0 0;opacity:.92}
   <p>Le but : ranger les 52 cartes dans les quatre cases en haut à droite, une par couleur, de l'As au Roi.</p>
   <p>Dans les sept colonnes, on empile en ordre décroissant en alternant rouge et noir (un 6 noir sur un 7 rouge). Seul un Roi peut aller dans une colonne vide. On peut déplacer une suite entière de cartes visibles.</p>
   <p>Touchez la pioche (en haut à gauche) pour retourner des cartes. Touchez une carte pour l'envoyer automatiquement à la meilleure place, ou faites-la glisser. « Pioche : 3 » rend le jeu plus difficile.</p>
+  <p>« Donnes : gagnables » : avant de distribuer, un petit programme joue la partie en connaissant toutes les cartes cachées et ne garde que des donnes qu'il a réussi à gagner. Il existe donc au moins une façon de gagner, même si elle n'est pas toujours facile à trouver. « Donnes : au hasard » distribue comme un vrai paquet battu : certaines parties sont alors impossibles.</p>
   <p>Sur iPad : dans Safari, bouton Partager puis « Sur l'écran d'accueil » pour l'ouvrir comme une app.</p>
 </details>
 </div>
 
 <style>
+#seek{position:fixed;inset:0;display:none;place-items:center;z-index:1800;background:rgba(0,0,0,.25)}
+#seek.on{display:grid}
+#seek div{background:rgba(0,0,0,.8);color:#fff;padding:14px 20px;border-radius:14px;font-weight:600;max-width:calc(100vw - 40px);text-align:center}
 #win{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.5);z-index:2000;padding:20px}
 #win.on{display:grid}
 #win .box{background:var(--card);color:var(--blk);border-radius:18px;padding:28px 32px;text-align:center;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
@@ -92,6 +97,115 @@ details p{margin:8px 0 0;opacity:.92}
 </style>
 <div id="win"><div class="box"><h2>Bravo !</h2><p id="wtxt"></p><button id="again">Rejouer</button></div></div>
 
+<div id="seek" role="status" aria-live="polite"><div id="seektxt">Recherche d'une donne gagnable…</div></div>
+<script type="text/plain" id="solver">
+// Klondike solver: depth-first search with full knowledge of the face-down cards.
+// order: 52 card ids (s*13+r-1) in the game's deal order. Returns true (winnable), false (proved
+// lost: search exhausted) or null (budget exceeded).
+function kSolve(order,draw,budget,path){
+  const R=id=>id%13+1,S=id=>(id/13)|0,RED=s=>s===1||s===2;
+  // deal exactly like the game: column c takes c+1 cards, the last one face up; the rest is the stock
+  const d=order.slice(),cols=[],nd=[];
+  for(let c=0;c<7;c++){cols.push(d.splice(0,c+1));nd.push(c)}
+  // talon in drawing order: the game pops from the end of the stock
+  const L0=d.reverse();
+  const seen=new Set();let nodes=0;
+  const st0={c:cols,n:nd,f:[0,0,0,0],L:L0,p:0};
+  const ch=x=>String.fromCharCode(65+x);
+  function key(s){
+    // face-down cards never change, so a column is identified by its face-up part and its length
+    const parts=[];for(let i=0;i<7;i++){let t=(s.n[i]?ch(s.c[i][0])+s.n[i]:'')+':';for(let j=s.n[i];j<s.c[i].length;j++)t+=ch(s.c[i][j]);parts.push(t)}
+    parts.sort();
+    let t=parts.join('|')+'/'+s.f.join(',')+'/'+s.p+'/';for(const x of s.L)t+=ch(x);
+    return t;
+  }
+  const canF=(s,id)=>s.f[S(id)]===R(id)-1;
+  const fits=(s,id,col)=>{const c=s.c[col];if(c.length===0)return R(id)===13;const t=c[c.length-1];return R(t)===R(id)+1&&RED(S(t))!==RED(S(id))};
+  // talon cards that can become the top of the waste, with the pointer left after taking them
+  function reach(s){
+    const out=[],len=s.L.length;if(!len)return out;
+    const seenI=new Set();
+    if(s.p>0){out.push(s.p-1);seenI.add(s.p-1)}
+    for(let q=s.p;q<len;){q=Math.min(q+draw,len);if(!seenI.has(q-1)){seenI.add(q-1);out.push(q-1)}}
+    for(let q=0;q<len;){q=Math.min(q+draw,len);if(!seenI.has(q-1)){seenI.add(q-1);out.push(q-1)}}
+    return out;
+  }
+  function clone(s){return{c:s.c.slice(),n:s.n.slice(),f:s.f.slice(),L:s.L,p:s.p}}
+  function flip(s,i){if(s.n[i]>=s.c[i].length&&s.n[i]>0)s.n[i]=s.c[i].length-1}
+  // cards that can go up without ever being needed on the tableau
+  function safe(s,id){const r=R(id);if(r<=2)return true;const red=RED(S(id));for(let x=0;x<4;x++)if(RED(x)!==red&&s.f[x]<r-1)return false;return true}
+  function autoUp(s){
+    let moved=true;
+    while(moved){
+      moved=false;
+      for(let i=0;i<7;i++){const c=s.c[i];if(c.length>s.n[i]){const id=c[c.length-1];if(canF(s,id)&&safe(s,id)){s.c[i]=c.slice(0,-1);s.f[S(id)]++;flip(s,i);moved=true;if(path)path.push(['TF',id])}}}
+      if(draw===1)for(let k=0;k<s.L.length;k++){const id=s.L[k];if(canF(s,id)&&safe(s,id)){s.L=s.L.slice(0,k).concat(s.L.slice(k+1));s.p=k;s.f[S(id)]++;moved=true;if(path)path.push(['LF',id]);break}}
+    }
+  }
+  function won(s){
+    if(s.f.every(x=>x===13))return true;
+    // every card face up and no talon left: it always finishes
+    return !s.L.length&&s.n.every(x=>x===0);
+  }
+  function moves(s){
+    const A=[],B=[],C=[],D=[],E=[];
+    for(let i=0;i<7;i++){
+      const c=s.c[i],n=s.n[i];if(c.length===n)continue;
+      const top=c[c.length-1];
+      if(canF(s,top))A.push([['TF',top],t=>{t.c[i]=c.slice(0,-1);t.f[S(top)]++;flip(t,i)}]);
+      // the whole face-up part: reveals a card or empties the column
+      const head=c[n];
+      for(let j=0;j<7;j++){
+        if(j===i)continue;
+        if(!fits(s,head,j))continue;
+        if(s.c[j].length===0&&n===0)continue; // king already at the bottom
+        (n>0?B:D).push([['TT',head,j],t=>{t.c[j]=s.c[j].concat(c.slice(n));t.c[i]=c.slice(0,n);flip(t,i)}]);
+      }
+      // part of the face-up run, when the card it uncovers can go up
+      for(let k=n+1;k<c.length;k++){
+        if(!canF(s,c[k-1]))continue;
+        for(let j=0;j<7;j++)if(j!==i&&s.c[j].length&&fits(s,c[k],j))B.push([['TT',c[k],j],t=>{t.c[j]=s.c[j].concat(c.slice(k));t.c[i]=c.slice(0,k)}]);
+      }
+    }
+    for(const k of reach(s)){
+      const id=s.L[k],take=t=>{t.L=s.L.slice(0,k).concat(s.L.slice(k+1));t.p=k};
+      if(canF(s,id))A.push([['LF',id],t=>{take(t);t.f[S(id)]++}]);
+      for(let j=0;j<7;j++)if(fits(s,id,j))C.push([['LT',id,j],t=>{take(t);t.c[j]=s.c[j].concat([id])}]);
+    }
+    // back down from the foundations
+    for(let x=0;x<4;x++){
+      if(s.f[x]<3)continue;const id=x*13+s.f[x]-1;
+      for(let j=0;j<7;j++)if(s.c[j].length&&fits(s,id,j))E.push([['FT',id,j],t=>{t.f[x]--;t.c[j]=s.c[j].concat([id])}]);
+    }
+    return A.concat(B,C,D,E);
+  }
+  // iterative depth-first search (a browser stack is too small for long games)
+  const MAXD=600,root=clone(st0);if(path)path.length=0;
+  const pre=[];if(path){autoUp(root);pre.push(...path);path.length=0}else autoUp(root);
+  const stack=[{s:root,mv:null,i:0,log:pre}];seen.add(key(root));
+  while(stack.length){
+    const top=stack[stack.length-1];
+    if(won(top.s)){if(path){path.length=0;for(const f of stack)path.push(...f.log)}return true}
+    if(!top.mv)top.mv=stack.length<MAXD?moves(top.s):[];
+    if(top.i>=top.mv.length){stack.pop();continue}
+    const [d,m]=top.mv[top.i++],t=clone(top.s);m(t);
+    const log=[d];if(path){const before=path.length;autoUp(t);log.push(...path.splice(before))}else autoUp(t);
+    const k=key(t);if(seen.has(k))continue;seen.add(k);
+    if(++nodes>budget)return null;
+    stack.push({s:t,mv:null,i:0,log});
+  }
+  return false;
+}
+function test(o,q){return kSolve(o,q.draw,q.budget)===true}
+// worker: shuffle and test deals until one is proved winnable or the time runs out
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function seek(q){
+  const t0=Date.now();let tries=0;
+  while(Date.now()-t0<q.maxMs){tries++;const o=shuffle([...Array(q.n).keys()]);if(test(o,q))return{id:q.id,order:o,tries}}
+  return{id:q.id,order:null,tries};
+}
+if(typeof window==='undefined')onmessage=e=>postMessage(seek(e.data));
+</script>
 <script>
 {
 // court card figures (V, D, R) drawn in SVG: a framed bust, robe in the suit's colour
@@ -138,13 +252,14 @@ const $=id=>document.getElementById(id);
 const board=$('board'),slots=$('slots');
 let S,hist=[],els=[],cw=80,ch=114,gap=8,ox=0,drag=null,busy=false;
 
-function deal(draw3){
-  const d=[];
+function deal(draw3,order){
+  let d=[];
   for(let s=0;s<4;s++)for(let r=1;r<=13;r++)d.push({s,r,u:false,id:s*13+r-1});
-  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+  if(order)d=order.map(id=>d[id]);
+  else for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
   const tab=[];
   for(let c=0;c<7;c++){tab.push(d.splice(0,c+1));tab[c][c].u=true}
-  return {stock:d,waste:[],found:[[],[],[],[]],tab,moves:0,time:0,draw3:!!draw3,won:false};
+  return {stock:d,waste:[],found:[[],[],[],[]],tab,moves:0,time:0,draw3:!!draw3,won:false,winnable:!!order};
 }
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.tab)return v}catch(e){}return null}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -203,6 +318,8 @@ function stats(){
   $('mv').textContent=S.moves;$('tm').textContent=fmt(S.time);
   $('undo').disabled=!hist.length||busy;
   $('mode').textContent='Pioche : '+(S.draw3?3:1);
+  $('winb').textContent='Donnes : '+(WIN?'gagnables':'au hasard');
+  document.querySelector('h1 small').textContent='Klondike'+(S.winnable?' · donne gagnable':'');
   $('finish').hidden=!canAuto()||busy;
 }
 function snap(){window.claude?.hot?.snapshot(()=>({S,hist:hist.slice(-60)}))}
@@ -265,7 +382,32 @@ function autoFinish(){
   };
   step();
 }
-function newGame(draw3){push();S=deal(draw3);$('win').classList.remove('on');after()}
+// look for a winnable deal in a background worker; cb gets the card order, or null
+let solver=null,reqId=0;
+function findDeal(q,cb){
+  const id=q.id=++reqId;
+  if(solver){solver.terminate();solver=null}
+  try{
+    solver=new Worker(URL.createObjectURL(new Blob([document.getElementById('solver').textContent],{type:'text/javascript'})));
+    solver.onmessage=e=>{if(e.data.id===reqId){solver.terminate();solver=null;cb(e.data.order)}};
+    solver.onerror=()=>{if(id===reqId){solver=null;cb(null)}};
+    solver.postMessage(q);
+  }catch(err){
+    // no worker available: search a little in the page itself
+    setTimeout(()=>{if(id!==reqId)return;try{(0,eval)(document.getElementById('solver').textContent);cb(seek({...q,maxMs:2500}).order)}catch(e2){cb(null)}},30);
+  }
+}
+let WIN=true;try{WIN=localStorage.getItem('klondike-winnable-v1')!=='0'}catch(e){}
+function newGame(draw3,first){
+  if(!first)push();
+  $('win').classList.remove('on');
+  if(!WIN){S=deal(draw3);after();return}
+  busy=true;const t=setTimeout(()=>{$('seektxt').textContent='Recherche d\'une donne gagnable…';$('seek').classList.add('on')},150);
+  findDeal({n:52,draw:draw3?3:1,budget:20000,maxMs:15000},order=>{
+    clearTimeout(t);busy=false;$('seek').classList.remove('on');
+    S=deal(draw3,order);after();
+  });
+}
 
 board.addEventListener('pointerdown',e=>{
   if(S.won||busy||drag)return;
@@ -303,14 +445,16 @@ board.addEventListener('pointercancel',()=>{if(drag){drag=null;render()}});
 $('undo').onclick=()=>{if(!hist.length||busy)return;S=JSON.parse(hist.pop());$('win').classList.remove('on');save();render();snap()};
 $('new').onclick=()=>{if(!busy)newGame(S.draw3)};
 $('mode').onclick=()=>{if(!busy)newGame(!S.draw3)};
+$('winb').onclick=()=>{if(busy)return;WIN=!WIN;try{localStorage.setItem('klondike-winnable-v1',WIN?'1':'0')}catch(e){}stats();newGame(S.draw3)};
 $('again').onclick=()=>newGame(S.draw3);
 $('finish').onclick=autoFinish;
 addEventListener('resize',()=>{if(!drag)render()});
 setInterval(()=>{if(S&&S.moves&&!S.won&&!document.hidden){S.time++;$('tm').textContent=fmt(S.time);if(S.time%10===0)save()}},1000);
 
 function start(d){
-  S=d?.S||load()||deal(false);hist=d?.hist||[];
+  const saved=d?.S||load();S=saved||deal(false);hist=d?.hist||[];
   makeCards();render();snap();
+  if(!saved)newGame(false,true);
   if(S.won)showWin();
   document.fonts?.ready.then(()=>render());
 }

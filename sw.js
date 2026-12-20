@@ -1,7 +1,7 @@
 // Offline support for the games. Pages: network first, so a new version shows up as soon as
 // the device is online; the cached copy is used offline. Fonts and icons: cache first.
 // Bump VERSION when files are added or removed.
-const VERSION='jeux-v3';
+const VERSION='jeux-v4';
 const FILES=["./", "index.html", "2048.html", "anagrammes.html", "chansons.html", "cible.html", "contraires.html", "FreeCell.html", "frise.html", "klondike.html", "labyrinthe.html", "napier.html", "Mots%20m%C3%AAl%C3%A9s.html", "potager.html", "spider.html", "sudoku.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png"];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()));

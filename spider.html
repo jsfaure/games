@@ -45,6 +45,7 @@ h1 small{display:block;font:400 13px/1.4 Inter,sans-serif;opacity:.75;margin-top
   <div class="ctl">
     <button id="undo">Annuler</button>
     <button id="mode">Couleurs : 1</button>
+    <button id="winb" title="Une et deux couleurs : ne proposer que des donnes dont on a vérifié qu'elles peuvent être gagnées">Donnes : gagnables</button>
     <button id="new">Nouvelle partie</button>
     <a class="btn" href="index.html">Menu</a>
   </div>
@@ -81,10 +82,14 @@ details p{margin:8px 0 0;opacity:.92}
   <p>Dans les dix colonnes, on pose une carte sur une carte de valeur immédiatement supérieure, quelle que soit sa couleur (un 6 sur n'importe quel 7). On ne peut déplacer plusieurs cartes ensemble que si elles forment une suite décroissante de la même couleur. N'importe quelle carte ou suite peut aller dans une colonne vide.</p>
   <p>Touchez la pioche (en haut à droite) pour distribuer une carte sur chaque colonne. Toutes les colonnes doivent contenir au moins une carte pour distribuer.</p>
   <p>Touchez une carte pour l'envoyer automatiquement à la meilleure place, ou faites-la glisser. « Couleurs : 2 » ou « 4 » rend le jeu plus difficile. Score : 500 au départ, −1 par coup, +100 par suite complète.</p>
+  <p>« Donnes : gagnables » : en une et deux couleurs, un petit programme joue la partie avant vous, en connaissant toutes les cartes, et ne garde que des donnes qu'il a réussi à gagner. En quatre couleurs, la donne reste au hasard. « Donnes : au hasard » distribue toujours comme un vrai paquet battu.</p>
 </details>
 </div>
 
 <style>
+#seek{position:fixed;inset:0;display:none;place-items:center;z-index:1800;background:rgba(0,0,0,.25)}
+#seek.on{display:grid}
+#seek div{background:rgba(0,0,0,.8);color:#fff;padding:14px 20px;border-radius:14px;font-weight:600;max-width:calc(100vw - 40px);text-align:center}
 #win{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.5);z-index:2000;padding:20px}
 #win.on{display:grid}
 #win .box{background:var(--card);color:var(--blk);border-radius:18px;padding:28px 32px;text-align:center;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
@@ -94,6 +99,106 @@ details p{margin:8px 0 0;opacity:.92}
 </style>
 <div id="win"><div class="box"><h2>Bravo !</h2><p id="wtxt"></p><button id="again">Rejouer</button></div></div>
 
+<div id="seek" role="status" aria-live="polite"><div id="seektxt">Recherche d'une donne gagnable…</div></div>
+<script type="text/plain" id="solver">
+// Spider solver: best-first search with full knowledge of the face-down cards and the stock.
+// cards: 104 [suit, rank] pairs in the game's deal order. Returns true, false (search exhausted)
+// or null (budget exceeded). path, when given, receives the moves of the solution:
+// ['M', from, index, to] or ['D'] (deal a row).
+function sSolve(cards,budget,path,weights){
+  const NC=10,R=x=>x%13+1,SU=x=>(x/13)|0;
+  const d=cards.map(c=>c[0]*13+c[1]-1),cols=[],nd=[];
+  for(let c=0;c<NC;c++){const n=c<4?6:5;cols.push(d.splice(0,n));nd.push(n-1)}
+  const stock=d; // the game pops from the end: one card per column, column 0 first
+  const ch=x=>String.fromCharCode(48+x);
+  function key(s){
+    const parts=[];
+    for(let i=0;i<NC;i++){let t=(s.n[i]?i+'.'+s.n[i]:'')+':';for(let j=s.n[i];j<s.c[i].length;j++)t+=ch(s.c[i][j]);parts.push(t)}
+    parts.sort();return parts.join('|')+'/'+s.k;
+  }
+  // first index of the same-suit descending run that ends at the top
+  function runStart(c,n){let x=c.length-1;while(x>n&&SU(c[x-1])===SU(c[x])&&R(c[x-1])===R(c[x])+1)x--;return x}
+  function flip(s,i){if(s.n[i]>=s.c[i].length&&s.n[i]>0)s.n[i]=s.c[i].length-1}
+  function collect(s,i){
+    const c=s.c[i],x=c.length-13;
+    if(x<0||x<s.n[i]||R(c[x])!==13||runStart(c,s.n[i])>x)return;
+    s.c[i]=c.slice(0,x);s.done++;flip(s,i);
+  }
+  // how promising a position is
+  const W=Object.assign({done:120,dealt:0.6,empty:6,down:5,downPow:1,same:3,other:1,brk:1.5,g:0.05},weights||{});
+  function score(s){
+    let h=s.done*W.done+(stock.length-s.k)*W.dealt;
+    for(let i=0;i<NC;i++){
+      const c=s.c[i],n=s.n[i];
+      if(!c.length){h+=W.empty;continue}
+      h-=W.down*Math.pow(n,W.downPow);
+      for(let x=n+1;x<c.length;x++){if(R(c[x-1])===R(c[x])+1)h+=SU(c[x-1])===SU(c[x])?W.same:W.other;else h-=W.brk}
+    }
+    return h;
+  }
+  function children(s){
+    const out=[],anyEmpty=s.c.some(c=>!c.length);
+    for(let i=0;i<NC;i++){
+      const c=s.c[i],n=s.n[i];if(!c.length)continue;
+      const m=runStart(c,n);
+      for(let x=m;x<c.length;x++){
+        const head=c[x],below=x>n?c[x-1]:-1;
+        let emptyDone=false;
+        for(let j=0;j<NC;j++){
+          if(j===i)continue;const t=s.c[j];
+          if(!t.length){
+            if(x===0||emptyDone)continue; // whole column to an empty one changes nothing; one empty target is enough
+            emptyDone=true;
+          }else{
+            const top=t[t.length-1];if(R(top)!==R(head)+1)continue;
+            if(x>m&&SU(top)!==SU(head))continue; // split a run only to join the same suit
+            if(below>=0&&R(below)===R(head)+1&&SU(below)===SU(top))continue; // sideways move
+          }
+          const u={c:s.c.slice(),n:s.n.slice(),k:s.k,done:s.done};
+          u.c[j]=t.concat(c.slice(x));u.c[i]=c.slice(0,x);flip(u,i);collect(u,j);
+          out.push([u,['M',i,x,j]]);
+        }
+      }
+    }
+    if(s.k>0&&!anyEmpty){
+      const u={c:s.c.slice(),n:s.n.slice(),k:s.k-NC,done:s.done};
+      for(let i=0;i<NC;i++)u.c[i]=s.c[i].concat([stock[s.k-1-i]]);
+      for(let i=0;i<NC;i++)collect(u,i);
+      out.push([u,['D']]);
+    }
+    return out;
+  }
+  // binary heap on score
+  const heap=[];
+  const pushH=x=>{heap.push(x);let i=heap.length-1;while(i){const p=(i-1)>>1;if(heap[p].h>=heap[i].h)break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}};
+  const popH=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<heap.length&&heap[l].h>heap[m].h)m=l;if(r<heap.length&&heap[r].h>heap[m].h)m=r;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m}}return top};
+  const root={c:cols,n:nd,k:stock.length,done:0},seen=new Set([key(root)]);
+  pushH({s:root,h:score(root),par:null,m:null,g:0});
+  let nodes=0;
+  while(heap.length){
+    const node=popH();
+    if(node.s.done===8){
+      if(path){const ms=[];for(let x=node;x.par;x=x.par)ms.push(x.m);path.push(...ms.reverse())}
+      return true;
+    }
+    if(++nodes>budget)return null;
+    for(const [u,m] of children(node.s)){
+      const k=key(u);if(seen.has(k))continue;seen.add(k);
+      pushH({s:u,h:score(u)-(node.g+1)*W.g,par:node,m,g:node.g+1});
+    }
+  }
+  return false;
+}
+function test(o,q){return sSolve(o.map(id=>[q.ss[Math.floor(id/13)%q.ss.length],id%13+1]),q.budget,null,q.w)===true}
+// worker: shuffle and test deals until one is proved winnable or the time runs out
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function seek(q){
+  const t0=Date.now();let tries=0;
+  while(Date.now()-t0<q.maxMs){tries++;const o=shuffle([...Array(q.n).keys()]);if(test(o,q))return{id:q.id,order:o,tries}}
+  return{id:q.id,order:null,tries};
+}
+if(typeof window==='undefined')onmessage=e=>postMessage(seek(e.data));
+</script>
 <script>
 {
 // court card figures (V, D, R) drawn in SVG: a framed bust, robe in the suit's colour
@@ -143,13 +248,14 @@ const $=id=>document.getElementById(id);
 const board=$('board'),slots=$('slots');
 let S,hist=[],els=[],cw=80,ch=114,gap=8,ox=0,drag=null,toastT=0;
 
-function deal(n){
-  const ss=SUITS[n]||SUITS[1],d=[];
+function deal(n,order){
+  const ss=SUITS[n]||SUITS[1];let d=[];
   for(let id=0;id<104;id++)d.push({s:ss[Math.floor(id/13)%ss.length],r:id%13+1,u:false,id});
-  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+  if(order)d=order.map(id=>d[id]);
+  else for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
   const tab=[];
   for(let c=0;c<NC;c++){const col=d.splice(0,c<4?6:5);col[col.length-1].u=true;tab.push(col)}
-  return {stock:d,found:[],tab,moves:0,time:0,suits:SUITS[n]?n:1,won:false};
+  return {stock:d,found:[],tab,moves:0,time:0,suits:SUITS[n]?n:1,won:false,winnable:!!order};
 }
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.tab)return v}catch(e){}return null}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -203,6 +309,8 @@ function stats(){
   $('sc').textContent=score();$('mv').textContent=S.moves;$('tm').textContent=fmt(S.time);
   $('undo').disabled=!hist.length;
   $('mode').textContent='Couleurs : '+S.suits;
+  $('winb').textContent='Donnes : '+(WIN?'gagnables':'au hasard');
+  document.querySelector('h1 small').textContent='Spider'+(S.winnable?' · donne gagnable':'');
 }
 function snap(){window.claude?.hot?.snapshot(()=>({S,hist:hist.slice(-60)}))}
 function after(){
@@ -262,10 +370,39 @@ function dealRow(){
   for(let c=0;c<NC;c++)collect(c);
   S.moves++;after();
 }
-function newGame(n){push();S=deal(n);$('win').classList.remove('on');after()}
+// look for a winnable deal in a background worker; cb gets the card order, or null
+let solver=null,reqId=0;
+function findDeal(q,cb){
+  const id=q.id=++reqId;
+  if(solver){solver.terminate();solver=null}
+  try{
+    solver=new Worker(URL.createObjectURL(new Blob([document.getElementById('solver').textContent],{type:'text/javascript'})));
+    solver.onmessage=e=>{if(e.data.id===reqId){solver.terminate();solver=null;cb(e.data.order)}};
+    solver.onerror=()=>{if(id===reqId){solver=null;cb(null)}};
+    solver.postMessage(q);
+  }catch(err){
+    // no worker available: search a little in the page itself
+    setTimeout(()=>{if(id!==reqId)return;try{(0,eval)(document.getElementById('solver').textContent);cb(seek({...q,maxMs:2500}).order)}catch(e2){cb(null)}},30);
+  }
+}
+let WIN=true,busy=false;try{WIN=localStorage.getItem('spider-winnable-v1')!=='0'}catch(e){}
+// the solver proves 1- and 2-suit deals; 4-suit deals stay random
+const WEIGHTS={1:{brk:2.5,down:7},2:{brk:1.5}};
+function newGame(n,first){
+  if(!first)push();
+  $('win').classList.remove('on');
+  n=SUITS[n]?n:1;
+  if(!WIN||!WEIGHTS[n]){S=deal(n);after();if(WIN&&!first)toast('Quatre couleurs : donne au hasard, le solveur ne sait pas encore les vérifier.');return}
+  busy=true;const t=setTimeout(()=>{$('seektxt').textContent='Recherche d\'une donne gagnable…';$('seek').classList.add('on')},150);
+  findDeal({n:104,ss:SUITS[n],w:WEIGHTS[n],budget:4000,maxMs:20000},order=>{
+    clearTimeout(t);busy=false;$('seek').classList.remove('on');
+    S=deal(n,order);after();
+    if(!order)toast('Aucune donne gagnable trouvée à temps : donne au hasard.');
+  });
+}
 
 board.addEventListener('pointerdown',e=>{
-  if(S.won||drag)return;
+  if(S.won||drag||busy)return;
   const el=e.target.closest('.c');
   if(!el){if(e.target.closest('.slot')?.dataset.p==='s')dealRow();return}
   const p=el.dataset.p,i=+el.dataset.i;
@@ -295,16 +432,18 @@ board.addEventListener('pointerup',e=>{
 });
 board.addEventListener('pointercancel',()=>{if(drag){drag=null;render()}});
 
-$('undo').onclick=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());$('win').classList.remove('on');save();render();snap()};
-$('new').onclick=()=>newGame(S.suits);
-$('mode').onclick=()=>newGame(NEXT[S.suits]||1);
+$('undo').onclick=()=>{if(!hist.length||busy)return;S=JSON.parse(hist.pop());$('win').classList.remove('on');save();render();snap()};
+$('new').onclick=()=>{if(!busy)newGame(S.suits)};
+$('mode').onclick=()=>{if(!busy)newGame(NEXT[S.suits]||1)};
+$('winb').onclick=()=>{if(busy)return;WIN=!WIN;try{localStorage.setItem('spider-winnable-v1',WIN?'1':'0')}catch(e){}stats();newGame(S.suits)};
 $('again').onclick=()=>newGame(S.suits);
 addEventListener('resize',()=>{if(!drag)render()});
 setInterval(()=>{if(S&&S.moves&&!S.won&&!document.hidden){S.time++;$('tm').textContent=fmt(S.time);if(S.time%10===0)save()}},1000);
 
 function start(d){
-  S=d?.S||load()||deal(1);hist=d?.hist||[];
+  const saved=d?.S||load();S=saved||deal(1);hist=d?.hist||[];
   makeCards();render();snap();
+  if(!saved)newGame(1,true);
   if(S.won)showWin();
   document.fonts?.ready.then(()=>render());
 }
