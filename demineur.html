@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Démineur">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#145232">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a2619">
+<title>Démineur</title>
+<meta name="claude:search" content="Démineur jouable au doigt sur iPad, iPhone ou ordinateur : trois niveaux, premier coup toujours sûr, grilles sans hasard qui se résolvent par la logique seule, drapeaux par appui long, chronomètre, records et sauvegarde de la partie. Tapis de feutre vert.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--felt:light-dark(#1f7047,#123f2a);--felt2:light-dark(#145232,#0a2619);--ink:#f4f8f2;--card:#fffdf7;--red:#c41f2b;--blk:#18181a;--gold:#f2c14e;--line:rgba(255,255,255,.28);--cs:32px}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--felt2)}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse 120% 80% at 50% 20%,var(--felt),var(--felt2));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:manipulation;padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left))}
+.wrap{max-width:1300px;margin:0 auto;padding-bottom:20px}
+button,a.btn,select{font:600 15px/1 Inter,system-ui,sans-serif;color:var(--ink);background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+select{appearance:none;padding-right:30px;background:rgba(0,0,0,.24) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23f4f8f2' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center}
+select option{color:#18181a}
+button:active,a.btn:active{background:rgba(0,0,0,.4)}
+button:focus-visible,a.btn:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.main{background:var(--gold);color:var(--blk);border-color:var(--gold)}
+button[aria-pressed=true]{background:var(--gold);color:var(--blk);border-color:var(--gold)}
+[hidden]{display:none!important}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 0 10px}
+h1{font:700 30px/1.05 'Libre Baskerville',Georgia,serif;margin:0;letter-spacing:-.01em}
+.stats{display:flex;gap:16px;font-variant-numeric:tabular-nums;opacity:.95;margin-right:auto}
+.stats b{font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.area{display:flex;justify-content:center;overflow:auto;padding:2px}
+.board{display:grid;grid-template-columns:repeat(var(--w),var(--cs));grid-auto-rows:var(--cs);gap:2px;padding:6px;background:rgba(0,0,0,.28);border-radius:12px;touch-action:manipulation}
+.c{all:unset;box-sizing:border-box;display:grid;place-items:center;border-radius:max(3px,calc(var(--cs)*.14));background:linear-gradient(#5fae7d,#3f8e5d);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.25);font:700 calc(var(--cs)*.6)/1 Inter,sans-serif;cursor:pointer}
+.c:focus-visible{outline:3px solid var(--gold);outline-offset:-1px}
+.c.o{background:#efe9da;box-shadow:none;cursor:default}
+.c.o.n{cursor:pointer}
+.c svg{width:72%;height:72%;display:block}
+.c.boom{background:#e8838a}
+.c.bad{background:#f0d2b0}
+.c.hot{background:#8fd0a7}
+.n1{color:#1d4f91}.n2{color:#2a7a33}.n3{color:#c41f2b}.n4{color:#2a2a7a}.n5{color:#8a2b12}.n6{color:#11777a}.n7{color:#18181a}.n8{color:#6b6457}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;padding:12px 0 0}
+.opts{display:flex;align-items:center;gap:8px;font-size:15px}
+.opts input{width:20px;height:20px;accent-color:var(--gold)}
+.msg{min-height:24px;font-weight:600;color:var(--gold);text-align:center;padding-top:8px}
+dialog{border:1px solid var(--line);border-radius:18px;background:#123f2a;color:var(--ink);padding:24px 26px;max-width:min(440px,90vw);text-align:center}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{font:700 28px/1.1 'Libre Baskerville',Georgia,serif;margin:0 0 10px;color:var(--gold)}
+dialog p{margin:0 0 18px}
+dialog .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+details.help{margin:18px auto 0;font-size:14px;opacity:.9;max-width:70ch}
+details.help summary{cursor:pointer;font-weight:600}
+details.help p{margin:6px 0 0}
+@keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+.c.f svg{animation:pop .15s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Démineur</h1>
+  <div class="stats"><span>Mines <b id="left">10</b></span><span>Temps <b id="tm">0:00</b></span></div>
+  <div class="ctl">
+    <select id="lvl" aria-label="Niveau">
+      <option value="0">Facile</option>
+      <option value="1">Moyen</option>
+      <option value="2">Expert</option>
+    </select>
+    <button id="new" class="main">Nouvelle partie</button>
+    <a class="btn" href="index.html">Menu</a>
+  </div>
+</header>
+<div class="area" id="area"><div class="board" id="board" role="grid" aria-label="Champ de mines"></div></div>
+<div class="bar">
+  <button id="flagmode" aria-pressed="false" title="Quand il est activé, toucher une case pose ou retire un drapeau (touche F)">⚑ Drapeau</button>
+  <label class="opts"><input type="checkbox" id="ng" checked> Grilles sans hasard</label>
+</div>
+<div class="msg" id="msg" aria-live="polite"></div>
+<details class="help">
+  <summary>Règles et astuces</summary>
+  <p>Des mines sont cachées sous certaines cases. Découvrez toutes les autres sans en toucher une seule. Chaque case découverte indique combien de mines la touchent, parmi ses huit voisines.</p>
+  <p>Touchez une case pour la découvrir. Le premier coup ne tombe jamais sur une mine. Appui long (ou clic droit) pour poser un drapeau sur une mine repérée, ou activez le bouton « Drapeau ». Touchez un chiffre dont tous les drapeaux sont posés pour découvrir d'un coup ses autres voisines.</p>
+  <p>« Grilles sans hasard » : la grille est choisie pour qu'on puisse toujours la terminer par la logique, sans jamais devoir deviner. Sans cette option, il faut parfois tenter sa chance.</p>
+  <p>Au clavier : flèches pour se déplacer, Entrée ou Espace pour découvrir, F pour un drapeau.</p>
+</details>
+</div>
+<dialog id="end"><h2 id="etitle">Bravo !</h2><p id="etxt"></p><div class="acts"><button class="main" id="again">Nouvelle partie</button><button id="eclose">Voir la grille</button></div></dialog>
+<script>
+// ---- Minesweeper: no-guess generator ----
+// neighbors of cell i on a w×h grid
+function nbrs(w,h,i){const x=i%w,y=(i/w)|0,o=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X>=0&&X<w&&Y>=0&&Y<h)o.push(Y*w+X)}return o}
+// count of mines around each cell
+function counts(w,h,mine){const c=new Array(w*h).fill(0);for(let i=0;i<w*h;i++)if(mine[i])for(const j of nbrs(w,h,i))c[j]++;return c}
+// play the grid by logic alone from the first cell; returns the cells still unknown when stuck (0 = solved)
+function logicSolve(w,h,mine,first){
+  const N=w*h,NB=[...Array(N)].map((_,i)=>nbrs(w,h,i)),cnt=counts(w,h,mine);
+  let total=0;for(let i=0;i<N;i++)if(mine[i])total++;
+  const open=new Uint8Array(N),flag=new Uint8Array(N);let opened=0,flagged=0;
+  const reveal=i=>{const st=[i];while(st.length){const k=st.pop();if(open[k]||flag[k])continue;if(mine[k])throw new Error('logic opened a mine');open[k]=1;opened++;if(!cnt[k])for(const j of NB[k])if(!open[j])st.push(j)}};
+  reveal(first);
+  for(;;){
+    if(opened===N-total)return 0;
+    let progress=false;
+    // constraints from the open numbers touching unknown cells
+    const cons=[];
+    for(let i=0;i<N;i++){if(!open[i]||!cnt[i])continue;let rem=cnt[i];const unk=[];for(const j of NB[i]){if(flag[j])rem--;else if(!open[j])unk.push(j)}if(unk.length)cons.push({i,rem,unk})}
+    for(const c of cons){
+      if(c.rem===0){for(const j of c.unk)if(!open[j]&&!flag[j]){reveal(j);progress=true}}
+      else if(c.rem===c.unk.length){for(const j of c.unk)if(!flag[j]){flag[j]=1;flagged++;progress=true}}
+    }
+    if(progress)continue;
+    // pairs of nearby constraints
+    const at=new Map();cons.forEach(c=>at.set(c.i,c));
+    for(const A of cons){
+      const ax=A.i%w,ay=(A.i/w)|0,aS=new Set(A.unk);
+      for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+        if(!dx&&!dy)continue;const X=ax+dx,Y=ay+dy;if(X<0||X>=w||Y<0||Y>=h)continue;
+        const B=at.get(Y*w+X);if(!B)continue;
+        let inter=0;const onlyB=[];for(const j of B.unk){if(aS.has(j))inter++;else onlyB.push(j)}
+        if(!inter)continue;
+        const onlyA=A.unk.filter(j=>!B.unk.includes(j));
+        // at least B.rem - min(A.rem, inter) mines lie in B\A
+        const minOnlyB=B.rem-Math.min(A.rem,inter);
+        if(onlyB.length&&minOnlyB===onlyB.length){for(const j of onlyB)if(!flag[j]){flag[j]=1;flagged++;progress=true}}
+        // at least B.rem - |B\A| mines lie in A∩B, so at most A.rem - that in A\B
+        const maxOnlyA=A.rem-Math.max(0,B.rem-onlyB.length);
+        if(onlyA.length&&maxOnlyA===0){for(const j of onlyA)if(!open[j]&&!flag[j]){reveal(j);progress=true}}
+        if(progress)break;
+      }
+      if(progress)break;
+    }
+    if(progress)continue;
+    // mine count: none left, or every unknown cell is a mine
+    const left=total-flagged,unknown=[];for(let i=0;i<N;i++)if(!open[i]&&!flag[i])unknown.push(i);
+    if(left===0){for(const j of unknown)reveal(j);continue}
+    if(left===unknown.length){for(const j of unknown){flag[j]=1;flagged++}continue}
+    return unknown.length;
+  }
+}
+// random mines, none on the first cell or around it
+function placeMines(w,h,n,first){
+  const N=w*h,keep=new Set([first,...nbrs(w,h,first)]),cells=[];
+  for(let i=0;i<N;i++)if(!keep.has(i))cells.push(i);
+  for(let i=cells.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]]}
+  const mine=new Uint8Array(N);for(let k=0;k<n;k++)mine[cells[k]]=1;return mine;
+}
+// a grid that logic alone can finish, or null if none was found in time
+function noGuess(w,h,n,first,maxMs){
+  const t0=Date.now();let tries=0;
+  while(Date.now()-t0<maxMs){tries++;const m=placeMines(w,h,n,first);if(logicSolve(w,h,m,first)===0)return{mine:m,tries}}
+  return{mine:null,tries};
+}
+
+const KEY='demineur-v1',BEST='demineur-best-v1',PREF='demineur-pref-v1';
+const LV=[{name:'Facile',w:9,h:9,n:10},{name:'Moyen',w:16,h:16,n:40},{name:'Expert',w:30,h:16,n:99}];
+const $=id=>document.getElementById(id);
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const FLAG='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2.5v15" stroke="#18181a" stroke-width="1.8" stroke-linecap="round"/><path d="M6.8 3l9 3.6-9 3.6z" fill="#c41f2b"/><path d="M3.5 17.5h6" stroke="#18181a" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const MINE='<svg viewBox="0 0 20 20" aria-hidden="true"><g stroke="#18181a" stroke-width="1.8" stroke-linecap="round"><path d="M10 2v16M2 10h16M4.3 4.3l11.4 11.4M15.7 4.3L4.3 15.7"/></g><circle cx="10" cy="10" r="5.2" fill="#18181a"/><circle cx="8.3" cy="8.3" r="1.4" fill="#fff"/></svg>';
+const CROSS='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2.5v15" stroke="#18181a" stroke-width="1.8" stroke-linecap="round"/><path d="M6.8 3l9 3.6-9 3.6z" fill="#c41f2b" opacity=".45"/><path d="M3 3l14 14M17 3L3 17" stroke="#c41f2b" stroke-width="2.2" stroke-linecap="round"/></svg>';
+
+// S: {lvl,w,h,n,mine:[0/1]|null (placed at the first tap),open:[],flag:[],time,moves,won,lost,ng,boom}
+let S=null,NB=[],CNT=[],cells=[],flagMode=false,focusI=0;
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.open&&s.w)return s}catch(e){}return null}
+function prefs(){try{localStorage.setItem(PREF,JSON.stringify({lvl:+$('lvl').value,ng:$('ng').checked}))}catch(e){}}
+
+function newGame(){
+  const L=LV[+$('lvl').value];
+  // Expert stands up on a portrait screen
+  const tall=L.w!==L.h&&innerHeight>innerWidth*1.1;
+  const w=tall?L.h:L.w,h=tall?L.w:L.h;
+  S={lvl:+$('lvl').value,w,h,n:L.n,mine:null,open:Array(w*h).fill(0),flag:Array(w*h).fill(0),time:0,moves:0,won:false,lost:false,ng:$('ng').checked,boom:-1};
+  focusI=0;setup();save();$('msg').textContent='';
+}
+function setup(){
+  const N=S.w*S.h;
+  NB=[...Array(N)].map((_,i)=>nbrs(S.w,S.h,i));
+  CNT=S.mine?counts(S.w,S.h,S.mine):[];
+  const b=$('board');b.style.setProperty('--w',S.w);b.innerHTML='';cells=[];
+  for(let i=0;i<N;i++){const c=document.createElement('button');c.className='c';c.dataset.i=i;c.setAttribute('role','gridcell');c.tabIndex=i===focusI?0:-1;b.appendChild(c);cells.push(c)}
+  fit();render();
+}
+// size the squares to fit the screen
+function fit(){
+  if(!S)return;
+  const area=$('area'),top=area.getBoundingClientRect().top+scrollY;
+  const availW=area.clientWidth-16,availH=innerHeight-top-110;
+  let cs=Math.floor(Math.min((availW-2*(S.w-1))/S.w,(availH-2*(S.h-1))/S.h,48));
+  cs=Math.max(cs,22);
+  $('board').style.setProperty('--cs',cs+'px');
+}
+function render(){
+  const N=S.w*S.h;let flags=0;
+  for(let i=0;i<N;i++){
+    const c=cells[i],o=S.open[i],f=S.flag[i];if(f)flags++;
+    let cls='c',html='',label;
+    const over=S.won||S.lost;
+    if(o){
+      cls+=' o';const k=CNT[i];
+      if(S.mine[i]){html=MINE;if(i===S.boom)cls+=' boom';label='mine'}
+      else if(k){html=k;cls+=' n n'+k;label=k+' mine'+(k>1?'s':'')+' autour'}
+      else label='vide';
+    }else if(over&&S.mine&&S.mine[i]&&!f){html=MINE;cls+=' o';label='mine'}
+    else if(f){html=over&&S.mine&&!S.mine[i]?CROSS:FLAG;cls+=' f';if(over&&S.mine&&!S.mine[i])cls+=' bad';label='drapeau'}
+    else label='cachée';
+    if(c.className!==cls)c.className=cls;
+    if(c.innerHTML!==String(html))c.innerHTML=html;
+    c.setAttribute('aria-label','ligne '+(((i/S.w)|0)+1)+', colonne '+(i%S.w+1)+' : '+label);
+  }
+  $('left').textContent=S.n-flags;
+  $('tm').textContent=fmt(S.time);
+  $('flagmode').setAttribute('aria-pressed',flagMode);
+}
+// the mines go down at the first tap, never on that square or around it
+function placeFirst(i){
+  let mine=null;
+  if(S.ng){const r=noGuess(S.w,S.h,S.n,i,1500);mine=r.mine}
+  if(!mine){mine=placeMines(S.w,S.h,S.n,i);if(S.ng){S.ng=false;$('msg').textContent='Pas de grille sans hasard trouvée à temps : il faudra peut-être deviner.'}}
+  S.mine=Array.from(mine);CNT=counts(S.w,S.h,S.mine);
+}
+function reveal(i){
+  if(S.won||S.lost||S.flag[i])return false;
+  if(!S.mine)placeFirst(i);
+  if(S.open[i])return chord(i);
+  if(S.mine[i]){S.open[i]=1;S.boom=i;lose();return true}
+  const st=[i];
+  while(st.length){const k=st.pop();if(S.open[k]||S.flag[k])continue;S.open[k]=1;if(!CNT[k])for(const j of NB[k])if(!S.open[j])st.push(j)}
+  return true;
+}
+// a number whose flags are all down opens its other neighbors
+function chord(i){
+  const k=CNT[i];if(!k)return false;
+  let f=0;const hid=[];for(const j of NB[i]){if(S.flag[j])f++;else if(!S.open[j])hid.push(j)}
+  if(f!==k||!hid.length){flash(hid);return false}
+  for(const j of hid){if(S.lost)break;reveal(j)}
+  return true;
+}
+function flash(list){for(const j of list){cells[j].classList.add('hot');setTimeout(()=>cells[j].classList.remove('hot'),180)}}
+function toggleFlag(i){
+  if(S.won||S.lost||S.open[i])return false;
+  S.flag[i]=S.flag[i]?0:1;navigator.vibrate?.(15);return true;
+}
+function act(i,flag){
+  const changed=flag?toggleFlag(i):reveal(i);
+  if(!changed)return;
+  S.moves++;
+  if(!S.lost)checkWin();
+  render();save();
+}
+function checkWin(){
+  const N=S.w*S.h;for(let i=0;i<N;i++)if(!S.mine[i]&&!S.open[i])return;
+  S.won=true;for(let i=0;i<N;i++)if(S.mine[i])S.flag[i]=1;
+  let best={};try{best=JSON.parse(localStorage.getItem(BEST))||{}}catch(e){}
+  const k=S.lvl+(S.ng?'':'h'),rec=best[k]===undefined||S.time<best[k];
+  if(rec){best[k]=S.time;try{localStorage.setItem(BEST,JSON.stringify(best))}catch(e){}}
+  $('etitle').textContent='Bravo !';
+  $('etxt').textContent='Niveau '+LV[S.lvl].name.toLowerCase()+' déminé en '+fmt(S.time)+'.'+(rec?' Nouveau record !':' Record : '+fmt(best[k])+'.');
+  setTimeout(()=>$('end').showModal(),500);
+}
+function lose(){
+  S.lost=true;navigator.vibrate?.([60,40,60]);
+  $('etitle').textContent='Boum !';
+  $('etxt').textContent=S.ng?'Cette grille pouvait se résoudre sans deviner : regardez les chiffres autour de la mine.':'Vous êtes tombé sur une mine.';
+  setTimeout(()=>$('end').showModal(),700);
+}
+
+// ---- touch, mouse and keyboard ----
+let press=null;
+$('board').addEventListener('pointerdown',e=>{
+  const c=e.target.closest('.c');if(!c||e.button===1)return;
+  const i=+c.dataset.i;
+  if(e.button===2){act(i,true);return}
+  press={i,x:e.clientX,y:e.clientY,long:false,t:setTimeout(()=>{if(press&&press.i===i){press.long=true;act(i,!flagMode)}},420)};
+});
+$('board').addEventListener('pointermove',e=>{if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>12){clearTimeout(press.t);press=null}});
+addEventListener('pointerup',e=>{
+  if(!press)return;clearTimeout(press.t);const p=press;press=null;
+  if(p.long||e.button===2)return;
+  const c=e.target.closest?.('.c');if(!c||+c.dataset.i!==p.i)return;
+  focusI=p.i;act(p.i,flagMode&&!S.open[p.i]);
+});
+addEventListener('pointercancel',()=>{if(press){clearTimeout(press.t);press=null}});
+$('board').addEventListener('contextmenu',e=>e.preventDefault());
+$('board').addEventListener('keydown',e=>{
+  const c=e.target.closest('.c');if(!c)return;const i=+c.dataset.i,k=e.key;
+  const mv={ArrowUp:-S.w,ArrowDown:S.w,ArrowLeft:-1,ArrowRight:1}[k];
+  if(mv){
+    e.preventDefault();const x=i%S.w;let j=i+mv;
+    if((k==='ArrowLeft'&&x===0)||(k==='ArrowRight'&&x===S.w-1)||j<0||j>=S.w*S.h)return;
+    cells[i].tabIndex=-1;cells[j].tabIndex=0;cells[j].focus();focusI=j;return;
+  }
+  if(k==='Enter'||k===' '){e.preventDefault();act(i,flagMode&&!S.open[i]);return}
+  if(k==='f'||k==='F'){e.preventDefault();act(i,true)}
+});
+addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&!e.target.closest?.('.c')&&e.target.tagName!=='SELECT'){flagMode=!flagMode;render()}});
+$('flagmode').onclick=()=>{flagMode=!flagMode;render()};
+const busyGame=()=>S&&S.moves&&!S.won&&!S.lost;
+$('new').onclick=()=>{if(busyGame()&&!confirm('Abandonner la partie en cours ?'))return;newGame()};
+$('lvl').onchange=()=>{prefs();if(busyGame()&&!confirm('Commencer une partie de niveau '+LV[+$('lvl').value].name.toLowerCase()+' ?')){$('lvl').value=S.lvl;return}newGame()};
+$('ng').onchange=()=>{prefs();if(!S.mine){S.ng=$('ng').checked;save()}else $('msg').textContent='L\'option s\'appliquera à la prochaine partie.'};
+$('again').onclick=()=>{$('end').close();newGame()};$('eclose').onclick=()=>$('end').close();
+addEventListener('resize',fit);
+setInterval(()=>{if(S&&S.mine&&!S.won&&!S.lost&&!document.hidden&&!$('end').open){S.time++;$('tm').textContent=fmt(S.time);if(S.time%5===0)save()}},1000);
+addEventListener('pagehide',()=>{if(S)save()});
+
+try{const p=JSON.parse(localStorage.getItem(PREF));if(p){$('lvl').value=p.lvl;$('ng').checked=p.ng!==false}}catch(e){}
+S=load();
+if(S&&!S.won&&!S.lost){$('lvl').value=S.lvl;setup()}else newGame();
+document.fonts?.ready.then(fit);
+</script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>
