@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Jeux">
 <title>Jeux</title>
-<meta name="claude:search" content="Menu de jeux de solitaire jouables au doigt sur iPad, iPhone ou ordinateur : Klondike, le solitaire classique, et Spider à une, deux ou quatre couleurs.">
+<meta name="claude:search" content="Menu de jeux jouables au doigt sur iPad, iPhone ou ordinateur : solitaires (FreeCell, Klondike, Spider), jeux de lettres, de chiffres et de culture générale, 2048, mots mêlés, potager et quiz de la chanson française.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -48,6 +48,12 @@ a.game:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .tgt{display:flex;align-items:end;gap:5px;height:96px;margin:0 0 12px}
 .tgt b{display:grid;place-items:center;width:62px;height:52px;margin-right:6px;border-radius:10px;background:var(--gold);color:var(--blk);font:700 26px/1 'Libre Baskerville',Georgia,serif}
 .tgt span{display:grid;place-items:center;width:30px;height:34px;border-radius:7px;background:var(--card);color:var(--blk);font:700 15px/1 'Libre Baskerville',Georgia,serif}
+.g48{display:grid;grid-template-columns:repeat(4,30px);gap:3px;height:96px;align-content:end;margin:0 0 12px}
+.g48 i{font:700 10px/22px Inter,sans-serif;font-style:normal;text-align:center;border-radius:4px;background:rgba(255,255,255,.14);color:var(--blk)}
+.g48 i.a{background:var(--card)}.g48 i.b{background:#f5c58a}.g48 i.c{background:#f08a4b;color:#fff}.g48 i.d{background:var(--gold)}
+.mm{display:grid;grid-template-columns:repeat(5,22px);gap:2px;height:96px;align-content:end;margin:0 0 12px;padding:4px;background:var(--card);border-radius:6px;width:max-content}
+.mm i{font:700 12px/22px Inter,sans-serif;font-style:normal;text-align:center;color:#1d3a6b;border-radius:11px}
+.mm i.h{background:rgba(242,193,78,.75)}
 .mus{display:flex;flex-direction:column;justify-content:end;gap:5px;height:96px;margin:0 0 12px}
 .mus i{align-self:start;font:600 13px/1 Inter,sans-serif;font-style:normal;padding:8px 10px;border-radius:7px;background:var(--card);color:var(--blk)}
 .mus i b{display:inline-block;min-width:3em;border-bottom:2px solid var(--blk);margin-left:4px}
@@ -63,6 +69,17 @@ h2{font:700 26px/1.1 'Libre Baskerville',Georgia,serif;margin:0}
   <h1>Jeux</h1>
   <p class="sub">Choisissez un jeu.</p>
   <nav class="games">
+    <a class="game" href="FreeCell.html">
+      <div class="fan" aria-hidden="true">
+        <div class="k" style="left:0;transform:rotate(-12deg)">A<b>&#9824;&#xFE0E;</b></div>
+        <div class="k r" style="left:34px;transform:rotate(-4deg)">2<b>&#9829;&#xFE0E;</b></div>
+        <div class="k" style="left:68px;transform:rotate(4deg)">3<b>&#9827;&#xFE0E;</b></div>
+        <div class="k r" style="left:102px;transform:rotate(12deg)">4<b>&#9830;&#xFE0E;</b></div>
+      </div>
+      <h2>FreeCell</h2>
+      <p>Quatre cases libres, huit colonnes, toutes les cartes visibles : les donnes numérotées de Windows.</p>
+      <div class="st" data-key="freecell-v1"></div>
+    </a>
     <a class="game" href="klondike.html">
       <div class="fan" aria-hidden="true">
         <div class="k d" style="left:0;--bk:#a8232c;transform:rotate(-12deg)"></div>
@@ -138,6 +155,28 @@ h2{font:700 26px/1.1 'Libre Baskerville',Georgia,serif;margin:0}
       <div class="mus" aria-hidden="true"><i>♪ La Vie en <b></b></i><i class="g">rose</i><i>Piaf · 1947</i></div>
       <h2>100 chansons</h2>
       <p>Le quiz de la chanson française, de Piaf à Stromae : qui chante, titres à compléter, dates.</p>
+      <div class="st"></div>
+    </a>
+    <a class="game" href="2048.html">
+      <div class="g48" aria-hidden="true">
+        <i class="a">2</i><i></i><i class="a">4</i><i></i>
+        <i></i><i class="b">16</i><i class="a">2</i><i></i>
+        <i class="a">4</i><i class="c">128</i><i class="b">32</i><i></i>
+        <i class="b">8</i><i class="c">512</i><i class="d">2048</i><i class="a">4</i>
+      </div>
+      <h2>2048</h2>
+      <p>Glissez les tuiles d'une grille de 4 sur 4 et fusionnez les nombres identiques jusqu'à 2048.</p>
+      <div class="st"></div>
+    </a>
+    <a class="game" href="Mots%20m%C3%AAl%C3%A9s.html">
+      <div class="mm" aria-hidden="true">
+        <i class="h">L</i><i class="h">U</i><i class="h">N</i><i class="h">E</i><i>K</i>
+        <i>R</i><i>O</i><i>B</i><i>T</i><i class="h">C</i>
+        <i>A</i><i>P</i><i>S</i><i>E</i><i class="h">I</i>
+        <i>M</i><i>V</i><i>I</i><i>D</i><i class="h">E</i>
+      </div>
+      <h2>Mots mêlés</h2>
+      <p>Retrouvez les mots cachés dans la grille : thèmes de culture et de la vie quotidienne, trois niveaux.</p>
       <div class="st"></div>
     </a>
   </nav>

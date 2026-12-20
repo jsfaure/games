@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FreeCell">
+<title>FreeCell</title>
+<meta name="claude:search" content="Jeu de FreeCell jouable au doigt sur iPad, iPhone ou ordinateur, avec les mêmes donnes numérotées que le FreeCell de Windows. Quatre cases libres, huit colonnes, cartes toutes visibles, rangement automatique, annulation, choix du numéro de partie et statistiques. Tapis de feutre vert et cartes classiques.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--felt:light-dark(#1f7047,#123f2a);--felt2:light-dark(#145232,#0a2619);--ink:#f4f8f2;--card:#fffdf7;--red:#c41f2b;--blk:#18181a;--gold:#f2c14e;--line:rgba(255,255,255,.28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--felt2)}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse 120% 80% at 50% 20%,var(--felt),var(--felt2));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left))}
+.wrap{max-width:1100px;margin:0 auto}
+button,input{font:600 16px/1 Inter,system-ui,sans-serif;color:var(--ink);background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px}
+button{cursor:pointer}button:active{background:rgba(0,0,0,.4)}button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 0 12px}
+h1{font:700 32px/1.05 'Libre Baskerville',Georgia,serif;margin:0}
+h1 small{display:block;font:400 13px/1.4 Inter,sans-serif;opacity:.75;margin-top:4px}
+.stats{display:flex;flex-wrap:wrap;gap:4px 16px;font-variant-numeric:tabular-nums;opacity:.9;margin-right:auto}
+.stats b{font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+#pick{display:none;flex-wrap:wrap;align-items:center;gap:8px;padding:0 0 12px}
+#pick.on{display:flex}
+#pick input{width:9em;font-weight:400}
+#pick .ok{background:var(--gold);color:#3a2a00;border-color:transparent}
+</style>
+<div class="wrap">
+<header>
+  <h1>FreeCell<small id="num">Partie n° 1</small></h1>
+  <div class="stats"><span>Coups <b id="mv">0</b></span><span>Temps <b id="tm">0:00</b></span><span>Gagnées <b id="st">0 / 0</b></span></div>
+  <div class="ctl">
+    <button id="undo">Annuler</button>
+    <button id="restart">Recommencer</button>
+    <button id="choose">N° de partie</button>
+    <button id="new">Nouvelle partie</button>
+  </div>
+</header>
+<form id="pick">
+  <label for="gn">Numéro de partie (1 à 32000)</label>
+  <input id="gn" type="number" inputmode="numeric" min="1" max="32000" placeholder="ex. 11982">
+  <button class="ok" type="submit">Jouer</button>
+  <button type="button" id="cancel">Fermer</button>
+</form>
+
+<style>
+#board{position:relative;touch-action:none;margin-bottom:12px}
+.slot{position:absolute;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.09);border:2px solid var(--line);display:grid;place-items:center;color:rgba(255,255,255,.35);font:700 calc(var(--cw)*.36) 'Libre Baskerville',serif}
+.slot.cell{background:rgba(0,0,0,.14)}
+.c{position:absolute;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.09);background:var(--card);color:var(--blk);box-shadow:0 1px 2px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.08);transition:left .16s ease,top .16s ease;font-family:'Libre Baskerville',Georgia,serif;cursor:pointer;will-change:left,top}
+.c.r{color:var(--red)}
+.c .t{display:flex;justify-content:space-between;align-items:baseline;padding:5% 8% 0;font-weight:700;font-size:calc(var(--cw)*.27);line-height:1}
+.c .t i{font-style:normal;font-size:.9em}
+.c .m{position:absolute;inset:28% 0 0;display:grid;place-items:center;font-size:calc(var(--cw)*.55);line-height:1}
+.c.drag{transition:none;box-shadow:0 10px 22px rgba(0,0,0,.45)}
+</style>
+<div id="board"><div id="slots"></div></div>
+
+<style>
+details{margin:8px 0 28px;max-width:70ch;background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details p{margin:8px 0 0;opacity:.92}
+</style>
+<details>
+  <summary>Comment jouer</summary>
+  <p>Le but : ranger les 52 cartes dans les quatre cases en haut à droite, une par couleur, de l'As au Roi.</p>
+  <p>Dans les huit colonnes, on empile en ordre décroissant en alternant rouge et noir. N'importe quelle carte peut aller dans une colonne vide. Les quatre cases en haut à gauche peuvent chacune garder une carte de côté.</p>
+  <p>On peut déplacer une suite de plusieurs cartes d'un coup : la taille maximale dépend du nombre de cases libres et de colonnes vides, comme sous Windows.</p>
+  <p>Touchez une carte pour l'envoyer à la meilleure place, ou faites-la glisser. Les cartes qui ne servent plus montent toutes seules. Les numéros de partie sont les mêmes que dans le FreeCell de Windows ; la n° 11982 est réputée impossible.</p>
+</details>
+</div>
+
+<style>
+#win{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.5);z-index:2000;padding:20px}
+#win.on{display:grid}
+#win .box{background:var(--card);color:var(--blk);border-radius:18px;padding:28px 32px;text-align:center;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+#win h2{font:700 36px/1.05 'Libre Baskerville',serif;margin:0 0 8px;color:var(--red)}
+#win p{margin:0 0 18px}
+#win button{background:#1f7047;color:#fff;border:0}
+</style>
+<div id="win"><div class="box"><h2>Bravo !</h2><p id="wtxt"></p><button id="again">Nouvelle partie</button></div></div>
+
+<script>
+{
+// Cartes numérotées 0 à 51 comme chez Microsoft : valeur = (c>>2)+1, couleur = c&3 (0 trèfle, 1 carreau, 2 cœur, 3 pique)
+const SU=['\u2663\uFE0E','\u2666\uFE0E','\u2665\uFE0E','\u2660\uFE0E'];
+const RK=['','A','2','3','4','5','6','7','8','9','10','V','D','R'];
+const R=c=>(c>>2)+1,U=c=>c&3,red=c=>(c&3)===1||(c&3)===2;
+const KEY='freecell-v1',SKEY='freecell-stats-v1';
+const $=id=>document.getElementById(id);
+const board=$('board'),slots=$('slots');
+let S,hist=[],els=[],stats={played:0,won:0},cw=80,ch=114,gap=8,ox=0,drag=null,busy=false;
+
+// Donne identique au FreeCell de Windows (générateur de Microsoft)
+function deal(n){
+  let seed=n;
+  const rnd=()=>{seed=(seed*214013+2531011)%2147483648;return Math.floor(seed/65536)};
+  const cards=[];for(let i=51;i>=0;i--)cards.push(i);
+  for(let i=0;i<52;i++){const j=51-rnd()%(52-i);[cards[i],cards[j]]=[cards[j],cards[i]]}
+  const tab=[[],[],[],[],[],[],[],[]];
+  cards.forEach((c,i)=>tab[i%8].push(c));
+  return {n,tab,cells:[null,null,null,null],found:[[],[],[],[]],moves:0,time:0,won:false,counted:false};
+}
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.tab)return v}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(SKEY,JSON.stringify(stats))}catch(e){}}
+function push(){hist.push(JSON.stringify(S));if(hist.length>400)hist.shift()}
+function snap(){window.claude?.hot?.snapshot(()=>({S,hist:hist.slice(-80)}))}
+
+function makeCards(){
+  for(let c=0;c<52;c++){
+    const e=document.createElement('div');
+    e.className='c'+(red(c)?' r':'');
+    e.innerHTML='<div class="t"><span>'+RK[R(c)]+'</span><i>'+SU[U(c)]+'</i></div><div class="m">'+SU[U(c)]+'</div>';
+    board.appendChild(e);els[c]=e;
+  }
+}
+const X=c=>ox+c*(cw+gap);
+const TY=()=>ch+gap*2.4;
+function layout(){
+  const W=board.clientWidth;
+  gap=Math.max(3,W*.012);
+  cw=Math.min((W-gap*7)/8,110);ch=cw*1.42;
+  ox=(W-(cw*8+gap*7))/2;
+  board.style.setProperty('--cw',cw+'px');board.style.setProperty('--ch',ch+'px');
+}
+function place(c,x,y,z,p,i){
+  const e=els[c];
+  e.style.left=x+'px';e.style.top=y+'px';e.style.zIndex=z;e.dataset.p=p;e.dataset.i=i;
+}
+function render(){
+  layout();
+  let h='';
+  for(let i=0;i<4;i++)h+='<div class="slot cell" style="left:'+X(i)+'px;top:0"></div>';
+  for(let i=0;i<4;i++)h+='<div class="slot" style="left:'+X(4+i)+'px;top:0">A</div>';
+  for(let i=0;i<8;i++)h+='<div class="slot" style="left:'+X(i)+'px;top:'+TY()+'px"></div>';
+  slots.innerHTML=h;
+  S.cells.forEach((c,i)=>{if(c!==null)place(c,X(i),0,10,'c'+i,0)});
+  S.found.forEach((f,fi)=>f.forEach((c,i)=>place(c,X(4+fi),0,20+i,'f'+fi,i)));
+  const avail=Math.max(ch*2.5,innerHeight-board.offsetTop-TY()-ch-24);
+  let bottom=TY()+ch;
+  S.tab.forEach((col,ci)=>{
+    const step=ch*.27,need=step*(col.length-1),f=need>avail?avail/need:1;
+    col.forEach((c,i)=>place(c,X(ci),TY()+i*step*f,100+i,'t'+ci,i));
+    bottom=Math.max(bottom,TY()+need*f+ch);
+  });
+  board.style.height=bottom+8+'px';
+  info();
+}
+function fmt(t){return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function info(){
+  $('num').textContent='Partie n° '+S.n;
+  $('mv').textContent=S.moves;$('tm').textContent=fmt(S.time);
+  $('st').textContent=stats.won+' / '+stats.played;
+  $('undo').disabled=!hist.length||busy;
+}
+
+// Règles
+const freeCells=()=>S.cells.filter(c=>c===null).length;
+const emptyCols=()=>S.tab.filter(c=>!c.length).length;
+function maxMove(toEmpty){return (freeCells()+1)*2**Math.max(0,emptyCols()-(toEmpty?1:0))}
+function isSeq(col,i){
+  for(let k=i;k<col.length-1;k++){const a=col[k],b=col[k+1];if(red(a)===red(b)||R(a)!==R(b)+1)return false}
+  return true;
+}
+function canPlace(cards,t){
+  const k=cards[0],n=+t[1];
+  if(t[0]==='c')return cards.length===1&&S.cells[n]===null;
+  if(t[0]==='f'){
+    if(cards.length>1)return false;
+    const f=S.found[n],top=f[f.length-1];
+    return top!==undefined?U(top)===U(k)&&R(k)===R(top)+1:R(k)===1;
+  }
+  const col=S.tab[n],top=col[col.length-1];
+  if(cards.length>maxMove(!col.length))return false;
+  return top!==undefined?red(top)!==red(k)&&R(top)===R(k)+1:true;
+}
+function take(p,i){
+  const n=+p[1];
+  if(p[0]==='c'){const c=S.cells[n];S.cells[n]=null;return [c]}
+  return S.tab[n].splice(i);
+}
+function put(t,cards){
+  const n=+t[1];
+  if(t[0]==='c')S.cells[n]=cards[0];
+  else if(t[0]==='f')S.found[n].push(cards[0]);
+  else S.tab[n].push(...cards);
+}
+function foundFor(c){
+  for(let i=0;i<4;i++){const f=S.found[i];if(f.length&&U(f[f.length-1])===U(c)&&R(c)===f.length+1)return 'f'+i}
+  if(R(c)===1)for(let i=0;i<4;i++)if(!S.found[i].length)return 'f'+i;
+  return null;
+}
+function topOf(s){const f=S.found.find(f=>f.length&&U(f[0])===s);return f?f.length:0}
+// Rangement automatique « sûr », comme sous Windows
+function safe(c){
+  const r=R(c);if(r<=2)return true;
+  const opp=red(c)?[0,3]:[1,2];
+  return opp.every(s=>topOf(s)>=r-1);
+}
+function autoStep(){
+  for(let i=0;i<4;i++){const c=S.cells[i];if(c!==null&&safe(c)){const t=foundFor(c);if(t){put(t,take('c'+i,0));return true}}}
+  for(let i=0;i<8;i++){const col=S.tab[i];if(!col.length)continue;const c=col[col.length-1];if(safe(c)){const t=foundFor(c);if(t){put(t,take('t'+i,col.length-1));return true}}}
+  return false;
+}
+function settle(){
+  render();
+  const go=()=>{
+    if(autoStep()){busy=true;render();return setTimeout(go,110)}
+    busy=false;
+    if(!S.won&&S.found.every(f=>f.length===13)){S.won=true;stats.won++;showWin()}
+    save();render();snap();
+  };
+  go();
+}
+function move(p,i,t){
+  push();put(t,take(p,i));S.moves++;
+  if(!S.counted){S.counted=true;stats.played++}
+  settle();
+}
+function tryMove(d,t){
+  if(t===d.p||!canPlace(d.cards,t))return false;
+  move(d.p,d.i,t);return true;
+}
+function autoMove(d){
+  const ts=[];
+  if(d.cards.length===1){const f=foundFor(d.cards[0]);if(f)ts.push(f)}
+  for(let i=0;i<8;i++)if(S.tab[i].length)ts.push('t'+i);
+  for(let i=0;i<8;i++)if(!S.tab[i].length)ts.push('t'+i);
+  if(d.cards.length===1&&d.p[0]!=='c')for(let i=0;i<4;i++)ts.push('c'+i);
+  for(const t of ts)if(tryMove(d,t))return;
+  d.els.forEach(e=>e.animate?.([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:220}));
+}
+function showWin(){
+  $('wtxt').textContent='Partie n° '+S.n+' gagnée en '+S.moves+' coups et '+fmt(S.time)+'.';
+  $('win').classList.add('on');
+}
+function startGame(n){
+  if(busy)return;
+  push();S=deal(n);$('win').classList.remove('on');$('pick').classList.remove('on');
+  save();render();snap();
+}
+const randomN=()=>1+Math.floor(Math.random()*32000);
+
+// Toucher et glisser
+board.addEventListener('pointerdown',e=>{
+  if(S.won||busy||drag)return;
+  const el=e.target.closest('.c');if(!el)return;
+  const p=el.dataset.p,i=+el.dataset.i;
+  if(p[0]==='f')return;
+  let cards;
+  if(p[0]==='c')cards=[S.cells[+p[1]]];
+  else{const col=S.tab[+p[1]];if(!isSeq(col,i))return;cards=col.slice(i)}
+  const list=cards.map(c=>els[c]);
+  drag={p,i,cards,els:list,sx:e.clientX,sy:e.clientY,moved:false,orig:list.map(x=>[parseFloat(x.style.left),parseFloat(x.style.top)])};
+  try{board.setPointerCapture(e.pointerId)}catch(err){}
+});
+board.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
+  if(!drag.moved&&Math.hypot(dx,dy)<8)return;
+  drag.moved=true;
+  drag.els.forEach((x,j)=>{x.classList.add('drag');x.style.left=drag.orig[j][0]+dx+'px';x.style.top=drag.orig[j][1]+dy+'px';x.style.zIndex=1000+j});
+});
+board.addEventListener('pointerup',e=>{
+  if(!drag)return;
+  const d=drag;drag=null;
+  d.els.forEach(x=>x.classList.remove('drag'));
+  if(!d.moved){autoMove(d);return}
+  const cx=d.orig[0][0]+e.clientX-d.sx+cw/2,cy=d.orig[0][1]+e.clientY-d.sy+ch/2;
+  const col=Math.max(0,Math.min(7,Math.round((cx-ox-cw/2)/(cw+gap))));
+  const t=cy<TY()-gap?(col<4?'c'+col:'f'+(col-4)):'t'+col;
+  if(!tryMove(d,t))render();
+});
+board.addEventListener('pointercancel',()=>{if(drag){drag=null;render()}});
+
+$('undo').onclick=()=>{if(!hist.length||busy)return;S=JSON.parse(hist.pop());$('win').classList.remove('on');save();render();snap()};
+$('restart').onclick=()=>startGame(S.n);
+$('new').onclick=()=>startGame(randomN());
+$('again').onclick=()=>startGame(randomN());
+$('choose').onclick=()=>{$('pick').classList.toggle('on');if($('pick').classList.contains('on'))$('gn').focus()};
+$('cancel').onclick=()=>$('pick').classList.remove('on');
+$('pick').addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=Math.floor(+$('gn').value);
+  if(n>=1&&n<=32000){startGame(n);$('gn').value=''}
+  else $('gn').animate?.([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:200});
+});
+addEventListener('resize',()=>{if(!drag)render()});
+setInterval(()=>{if(S&&S.moves&&!S.won&&!document.hidden){S.time++;$('tm').textContent=fmt(S.time);if(S.time%10===0)save()}},1000);
+
+function start(d){
+  try{const v=JSON.parse(localStorage.getItem(SKEY));if(v)stats=v}catch(e){}
+  S=d?.S||load()||deal(randomN());hist=d?.hist||[];
+  makeCards();render();snap();
+  if(S.won)showWin();
+  document.fonts?.ready.then(()=>render());
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
