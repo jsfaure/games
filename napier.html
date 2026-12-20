@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Napier">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#145232">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a2619">
+<title>Bâtons de Napier</title>
+<meta name="claude:search" content="Bâtons de Napier jouables au doigt sur iPad, iPhone ou ordinateur : on pose des réglettes pour former un nombre, on choisit la ligne du multiplicateur et on additionne les diagonales avec les retenues. Exercices guidés sur trois niveaux et atelier libre. Tapis de feutre vert et réglettes couleur ivoire.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--felt:light-dark(#1f7047,#123f2a);--felt2:light-dark(#145232,#0a2619);--ink:#f4f8f2;--card:#fffdf7;--red:#c41f2b;--blk:#18181a;--gold:#f2c14e;--line:rgba(255,255,255,.28);--bone:#f4ead0;--bone2:#e6d6ad;--edge:#8a7448;--blue:#1d4f91}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--felt2)}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse 120% 80% at 50% 20%,var(--felt),var(--felt2));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left))}
+.wrap{max-width:1100px;margin:0 auto;padding-bottom:24px}
+button,a.btn,select{font:600 15px/1 Inter,system-ui,sans-serif;color:var(--ink);background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+select{appearance:none;padding-right:30px;background:rgba(0,0,0,.24) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23f4f8f2' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center}
+select option{color:#18181a}
+button:active,a.btn:active{background:rgba(0,0,0,.4)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,a.btn:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.main{background:var(--gold);color:var(--blk);border-color:var(--gold)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 0 10px}
+h1{font:700 30px/1.05 'Libre Baskerville',Georgia,serif;margin:0;letter-spacing:-.01em}
+h1 small{display:block;font:400 13px/1.4 Inter,sans-serif;opacity:.75;margin-top:4px}
+.stats{display:flex;gap:16px;font-variant-numeric:tabular-nums;opacity:.9;margin-right:auto}
+.stats b{font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.play{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-start;justify-content:center}
+.left{flex:1 1 440px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.right{flex:0 1 380px;width:100%;display:flex;flex-direction:column;gap:12px}
+/* the rods */
+.stage{position:relative;padding-bottom:calc(var(--s) * 1.25)}
+.board{display:flex;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+.rod{display:flex;flex-direction:column;width:var(--s);background:var(--bone);border:1px solid var(--edge);border-right-width:0}
+.rod:last-child{border-right-width:1px;border-radius:0 6px 6px 0}
+.rod.idx{background:#e8c66d;border-radius:6px 0 0 6px}
+.rod.new{animation:drop .25s ease-out}
+@keyframes drop{from{transform:translateY(-14px);opacity:.3}}
+.hd{height:calc(var(--s) * .8);display:grid;place-items:center;font:700 calc(var(--s) * .5)/1 'Libre Baskerville',Georgia,serif;color:var(--blk);background:var(--bone2);border-bottom:2px solid var(--edge)}
+.idx .hd{background:#d8ad45;font-size:calc(var(--s) * .4)}
+button.hd{all:unset;box-sizing:border-box;height:calc(var(--s) * .8);display:grid;place-items:center;font:700 calc(var(--s) * .5)/1 'Libre Baskerville',Georgia,serif;color:var(--blk);background:var(--bone2);border-bottom:2px solid var(--edge);cursor:pointer;width:100%}
+button.hd:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.sq{all:unset;box-sizing:border-box;position:relative;width:100%;height:var(--s);border-top:1px solid #c9b88c;cursor:pointer;
+  background:linear-gradient(to bottom right,transparent calc(50% - .7px),#8a7448 calc(50% - .7px),#8a7448 calc(50% + .7px),transparent calc(50% + .7px))}
+.sq:first-of-type{border-top:0}
+.sq:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.sq span{position:absolute;inset:0;display:flex;font:600 calc(var(--s) * .34)/1 Inter,sans-serif;color:#3a3226}
+.sq .tn{clip-path:polygon(0 0,100% 0,0 100%);align-items:flex-start;justify-content:flex-start;padding:9% 0 0 13%}
+.sq .un{clip-path:polygon(100% 0,100% 100%,0 100%);align-items:flex-end;justify-content:flex-end;padding:0 13% 9% 0}
+.idx .sq{background:none;display:grid;place-items:center;font:700 calc(var(--s) * .42)/1 'Libre Baskerville',Georgia,serif;color:var(--blk)}
+.sq.sel{background-color:#fff3c4}
+.idx .sq.sel{background:#f2c14e}
+.sq span.b0{background:rgba(29,79,145,.13)}
+.sq span.b1{background:rgba(242,193,78,.35)}
+.sq span.hl{background:#f2c14e;color:var(--blk);font-weight:700}
+.sq span.dn{color:#a89c80}
+/* result boxes under the diagonals */
+.res{position:absolute;left:0;bottom:0;height:calc(var(--s) * 1.05);width:100%}
+.res .bx{position:absolute;top:calc(var(--s) * .2);width:calc(var(--s) * .78);height:calc(var(--s) * .8);transform:translateX(-50%);border-radius:8px;border:2px dashed rgba(255,255,255,.45);display:grid;place-items:center;font:700 calc(var(--s) * .46)/1 'Libre Baskerville',Georgia,serif;color:var(--ink)}
+.res .bx.on{border:2px solid var(--gold);background:rgba(242,193,78,.18)}
+.res .bx.ok{border:2px solid transparent;background:var(--card);color:var(--blk)}
+.res .bx.zero{border-color:transparent;color:rgba(255,255,255,.35)}
+.res .bx i{position:absolute;top:-1.15em;right:-.2em;font:700 calc(var(--s) * .26)/1 Inter,sans-serif;font-style:normal;color:var(--gold)}
+.res .bx.bad{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-58%)}75%{transform:translateX(-42%)}}
+/* tray of rods */
+.tray{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tray button{flex-direction:column;width:44px;min-height:76px;padding:0;gap:0;background:var(--bone);color:var(--blk);border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.tray button b{display:block;width:100%;padding:7px 0 5px;background:var(--bone2);border-bottom:2px solid var(--edge);font:700 20px/1 'Libre Baskerville',Georgia,serif}
+.tray button small{display:block;margin-top:5px;font:600 10px/1.25 Inter,sans-serif;color:#6b5e44;white-space:pre}
+.tray button:active{background:#fff3c4}
+.lbl{font-size:13px;opacity:.8;text-align:center}
+/* right panel */
+.box{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.prob{font:700 clamp(30px,6vw,40px)/1.1 'Libre Baskerville',Georgia,serif;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.prob .q{color:var(--gold)}
+.msg{font-size:16px;font-weight:600;min-height:3em;margin:10px 0 0;text-align:center}
+.msg.good{color:var(--gold)}.msg.bad{color:#ffc2c2}
+.work{display:grid;justify-content:center;gap:2px;margin-top:12px;font:700 22px/1 'Libre Baskerville',Georgia,serif;font-variant-numeric:tabular-nums}
+.work .ln{display:grid;grid-template-columns:repeat(var(--cols),1.3em);align-items:center;justify-items:center;height:1.5em}
+.work .ln.sum{border-top:2px solid var(--ink);padding-top:12px;height:2.2em}
+.work .ln span{width:1.12em;height:1.3em;display:grid;place-items:center;border-radius:5px;position:relative}
+.work .ln span.dim{opacity:.4}
+.work .ln span.col{background:rgba(242,193,78,.28)}
+.work .ln span.slot{border:2px dashed rgba(255,255,255,.45)}
+.work .ln span.slot.on{border:2px solid var(--gold);background:rgba(242,193,78,.18)}
+.work .ln span.slot.ok{border-color:transparent;background:var(--card);color:var(--blk)}
+.work .ln span.slot.bad{animation:shake2 .3s}
+.work .ln span i{position:absolute;top:-.75em;right:-.25em;font:700 11px/1 Inter,sans-serif;font-style:normal;color:var(--gold)}
+@keyframes shake2{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.work .tag{font:600 12px/1 Inter,sans-serif;opacity:.7;justify-self:start;white-space:nowrap;padding-left:.5em}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.keys button{min-height:54px;font:700 24px/1 'Libre Baskerville',Georgia,serif;background:var(--card);color:var(--blk);border:0}
+.keys button:active{background:var(--gold)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+details.help{margin-top:18px;font-size:15px;max-width:75ch}
+details.help summary{cursor:pointer;font-weight:600}
+details.help p{margin:8px 0 0;opacity:.92}
+dialog{border:1px solid var(--line);border-radius:18px;background:#123f2a;color:var(--ink);padding:24px 26px;max-width:min(440px,90vw);text-align:center}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{font:700 28px/1.1 'Libre Baskerville',Georgia,serif;margin:0 0 10px;color:var(--gold)}
+dialog p{margin:0 0 18px}
+@media (max-width:699px){
+  header{gap:8px 12px;padding:10px 0 8px}
+  h1{font-size:22px}h1 small{display:none}
+  .stats{font-size:13px;gap:10px;order:3;width:100%}
+  .play{gap:10px}
+  .left{flex-basis:100%}
+  .right{position:sticky;bottom:0;z-index:5;gap:8px;margin:0 -12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));width:calc(100% + 24px);background:var(--felt2);border-top:1px solid var(--line)}
+  .box{padding:10px 12px;border-radius:14px}
+  .prob{font-size:24px}
+  .msg{font-size:14px;min-height:2.6em;margin-top:6px}
+  .work{font-size:18px;margin-top:6px}
+  .keys{grid-template-columns:repeat(10,1fr);gap:4px}
+  .keys button{min-height:46px;font-size:20px;padding:0}
+  .acts button{min-height:40px}
+  .tray button{width:40px;min-height:66px}
+  .tray button small{display:none}
+  details.help{margin-bottom:12px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Bâtons de Napier<small>Multiplier avec des réglettes</small></h1>
+  <div class="stats" id="stats"></div>
+  <div class="ctl">
+    <select id="mode" aria-label="Mode">
+      <option value="0">Facile</option>
+      <option value="1">Moyen</option>
+      <option value="2">Difficile</option>
+      <option value="free">Atelier libre</option>
+    </select>
+    <button id="new">Nouvelle série</button>
+    <a class="btn" href="index.html">Menu</a>
+  </div>
+</header>
+<div class="play">
+  <div class="left">
+    <div class="stage" id="stage"><div class="board" id="board"></div><div class="res" id="res"></div></div>
+    <div class="lbl" id="traylbl"></div>
+    <div class="tray" id="tray"></div>
+  </div>
+  <div class="right">
+    <div class="box">
+      <div class="prob" id="prob"></div>
+      <div class="work" id="work"></div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+    </div>
+    <div class="keys" id="keys"></div>
+    <div class="acts" id="acts"></div>
+  </div>
+</div>
+<details class="help">
+  <summary>Comment ça marche ?</summary>
+  <p>L'Écossais John Napier, l'inventeur des logarithmes, a décrit ces réglettes en 1617. Chaque bâton porte un chiffre en haut, puis ses multiples de 1 à 9. Chaque case est coupée par une diagonale : les dizaines en haut à gauche, les unités en bas à droite. Le bâton de 7 contient ainsi 0|7, 1|4, 2|1, 2|8…</p>
+  <p>Pour calculer 425 × 6, on pose côte à côte les bâtons 4, 2 et 5, et on lit la ligne 6 : 2|4, 1|2, 3|0. On additionne ensuite chaque diagonale en partant de la droite : 0, puis 2 + 3 = 5, puis 4 + 1 = 5, puis 2. Résultat : 2550. Quand une diagonale dépasse 9, on écrit les unités et on retient 1 pour la diagonale suivante.</p>
+  <p>Pour un multiplicateur à deux chiffres, comme 425 × 36, on lit la ligne 6, puis la ligne 3 (qui vaut 30, donc on ajoute un zéro), et on additionne les deux résultats.</p>
+  <p>Au clavier : tapez les chiffres pour répondre ; dans l'atelier, les chiffres posent des bâtons et Retour arrière retire le dernier.</p>
+</details>
+</div>
+<dialog id="end"><h2>Série terminée</h2><p id="etxt"></p><div class="acts"><button class="main" id="again">Nouvelle série</button><button id="eclose">Fermer</button></div></dialog>
+<script>
+const PREF='napier-pref-v1',BEST='napier-best-v1',SERIES=5;
+const $=id=>document.getElementById(id);
+const LV=['Facile','Moyen','Difficile'];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const cell=(d,r)=>[Math.floor(d*r/10),d*r%10]; // [tens, units] of the square of rod d on row r
+
+// the diagonal addition of a number (digits a) on row r: digits from the right, with carries
+function diag(a,r){
+  const n=a.length,out=[];let carry=0;
+  for(let j=0;j<=n;j++){
+    const parts=[];
+    if(j<n)parts.push(cell(+a[n-1-j],r)[1]);
+    if(j>0)parts.push(cell(+a[n-j],r)[0]);
+    const sum=parts.reduce((x,y)=>x+y,0)+carry;
+    out.push({parts,carryIn:carry,sum,digit:sum%10});
+    carry=Math.floor(sum/10);
+  }
+  return out;
+}
+// column addition of numbers (strings), digits from the right
+function addCols(nums){
+  const w=Math.max(...nums.map(s=>s.length))+1,out=[];let carry=0;
+  for(let j=0;j<w;j++){
+    const parts=nums.map(s=>j<s.length?+s[s.length-1-j]:0);
+    const sum=parts.reduce((x,y)=>x+y,0)+carry;
+    out.push({parts,carryIn:carry,sum,digit:sum%10});
+    carry=Math.floor(sum/10);
+  }
+  while(out.length>1&&out[out.length-1].sum===0)out.pop();
+  return out;
+}
+
+// ---- state ----
+let mode='0',G=null,F={rods:[],row:0},newRod=-1;
+function problem(lvl){
+  if(lvl===0)return{a:String(rnd(12,98)),b:String(rnd(2,9))};
+  if(lvl===1)return{a:String(rnd(123,987)),b:String(rnd(3,9))};
+  let b;do b=rnd(12,98);while(b%10<2||Math.floor(b/10)===b%10&&Math.random()<.5);
+  return{a:String(rnd(123,987)),b:String(b)};
+}
+function newSeries(){G={lvl:+mode,i:0,clean:0,score:[]};nextProblem();}
+function nextProblem(){
+  const p=problem(G.lvl);
+  Object.assign(G,{a:p.a,b:p.b,rods:G.lvl===0?p.a.split(''):[],k:0,partials:[],phase:G.lvl===0?'row':'build',row:0,j:0,D:null,err:0,errHere:0,carryShown:{}});
+  if(G.lvl===0)say('Les bâtons '+p.a.split('').join(', ')+' sont posés. Touchez la ligne '+p.b+' sur la réglette dorée.');
+  else say('Posez les bâtons qui forment le nombre '+p.a+', de gauche à droite.');
+  render();
+}
+function say(t,cls){const m=$('msg');m.textContent=t;m.className='msg'+(cls?' '+cls:'')}
+
+// the multiplier digit used for partial k (k=0: units, k=1: tens)
+const mult=k=>+G.b[G.b.length-1-k];
+
+function tapRod(d){
+  if(mode==='free'){if(F.rods.length>=6){say('Six bâtons au maximum dans l\'atelier.');return}F.rods.push(String(d));newRod=F.rods.length-1;freeShow();return}
+  if(!G||G.phase!=='build')return;
+  if(G.rods.length>=G.a.length){say('Il y a déjà '+G.a.length+' bâtons : touchez le haut d\'un bâton pour le retirer.','bad');return}
+  G.rods.push(String(d));newRod=G.rods.length-1;
+  if(G.rods.join('')===G.a){G.phase='row';say('Bien. Touchez maintenant la ligne '+mult(0)+' sur la réglette dorée.','good')}
+  else if(G.rods.length===G.a.length){G.err++;say('Ces bâtons forment '+G.rods.join('')+', pas '+G.a+'. Touchez le haut d\'un bâton pour le retirer.','bad')}
+  else say('Continuez : il faut former '+G.a+'.');
+  render();
+}
+function removeRod(i){
+  const R=mode==='free'?F.rods:G&&G.phase==='build'?G.rods:null;
+  if(!R)return;R.splice(i,1);
+  if(mode==='free')freeShow();else{say('Bâton retiré. Il faut former '+G.a+'.');render()}
+}
+function tapRow(r){
+  if(mode==='free'){if(!F.rods.length){say('Posez d\'abord des bâtons.');return}F.row=r;freeShow();return}
+  if(!G||G.phase!=='row')return;
+  const want=mult(G.k);
+  if(r!==want){G.err++;say('Ce n\'est pas la bonne ligne : on multiplie par '+want+'.','bad');G.row=r;render();G.row=0;return}
+  G.row=r;G.phase='diag';G.j=0;G.D=diag(G.a,r);G.errHere=0;
+  skipZero();
+  say(diagHelp(),'');
+  render();
+}
+function diagHelp(){
+  const d=G.D[G.j];
+  return (G.j===0?'Additionnez les diagonales en partant de la droite. ':'')+'Diagonale '+(G.j+1)+' : '+(d.parts.length>1?'additionnez les deux chiffres en jaune':'recopiez le chiffre en jaune')+(d.carryIn?', sans oublier la retenue':'')+'.';
+}
+// a leading 0 on the last diagonal is written grey without asking
+function skipZero(){if(G.phase==='diag'&&G.j===G.D.length-1&&G.D[G.j].sum===0){G.j++;finishRow()}}
+function explain(d,what){
+  const s=d.parts.join(' + ')+(d.carryIn?' + '+d.carryIn+' (retenue)':'');
+  const calc=d.parts.length+(d.carryIn?1:0)>1?s+' = '+d.sum:String(d.sum);
+  return calc+(d.sum>9?' : écrivez '+d.digit+' et retenez '+Math.floor(d.sum/10)+'.':' : écrivez '+d.digit+'.');
+}
+function key(n){
+  if(mode==='free'){tapRod(n);return}
+  if(!G)return;
+  if(G.phase==='diag'){
+    const d=G.D[G.j];
+    if(n!==d.digit){G.err++;G.errHere++;shake('res');say(G.errHere>=2?'Indice : '+explain(d):'Pas tout à fait. Recomptez les chiffres en jaune'+(d.carryIn?' et la retenue':'')+'.','bad');return}
+    G.errHere=0;G.j++;
+    if(G.j<G.D.length){skipZero();if(G.phase==='diag')say(d.sum>9?'Oui : '+d.sum+', on écrit '+d.digit+' et on retient '+Math.floor(d.sum/10)+'. '+diagHelp():'Oui. '+diagHelp(),'good')}
+    else finishRow();
+    render();return;
+  }
+  if(G.phase==='add'){
+    const d=G.A[G.aj];
+    if(n!==d.digit){G.err++;G.errHere++;shake('work');say(G.errHere>=2?'Indice : '+explain(d):'Pas tout à fait. Additionnez la colonne en jaune'+(d.carryIn?' avec la retenue':'')+'.','bad');return}
+    G.errHere=0;G.aj++;
+    if(G.aj<G.A.length)say(d.sum>9?'Oui : '+d.sum+', on écrit '+d.digit+' et on retient '+Math.floor(d.sum/10)+'.':'Oui. Colonne suivante.','good');
+    else done();
+    render();return;
+  }
+}
+function finishRow(){
+  const val=String(+G.a*mult(G.k));
+  G.partials.push(val);
+  if(G.k===0&&G.b.length>1){
+    G.phase='row';G.k=1;
+    say(G.a+' × '+mult(0)+' = '+val+'. Touchez maintenant la ligne '+mult(1)+' : elle compte pour '+mult(1)+'0, on ajoutera un zéro.','good');
+  }else if(G.b.length>1){
+    G.phase='add';G.aj=0;G.errHere=0;
+    G.A=addCols([G.partials[0],G.partials[1]+'0']);
+    say(G.a+' × '+mult(1)+' = '+val+', donc '+G.a+' × '+mult(1)+'0 = '+val+'0. Additionnez les deux lignes, colonne par colonne, en partant de la droite.','good');
+  }else done();
+}
+function done(){
+  G.phase='done';
+  const res=+G.a*+G.b;
+  if(!G.err)G.clean++;
+  G.score.push(!G.err);
+  say(G.a+' × '+G.b+' = '+res+(G.err?'. Réussi, avec '+G.err+' erreur'+(G.err>1?'s':'')+'.':'. Parfait, sans erreur !'),'good');
+}
+function next(){
+  G.i++;
+  if(G.i>=SERIES){
+    let best={};try{best=JSON.parse(localStorage.getItem(BEST))||{}}catch(e){}
+    const rec=best[G.lvl]===undefined||G.clean>best[G.lvl];
+    if(rec){best[G.lvl]=G.clean;try{localStorage.setItem(BEST,JSON.stringify(best))}catch(e){}}
+    $('etxt').textContent=G.clean+' multiplication'+(G.clean>1?'s':'')+' sur '+SERIES+' réussie'+(G.clean>1?'s':'')+' sans erreur, niveau '+LV[G.lvl].toLowerCase()+'.'+(rec&&G.clean?' Nouveau record !':best[G.lvl]!==undefined?' Record : '+best[G.lvl]+' sur '+SERIES+'.':'');
+    $('end').showModal();G.i=SERIES-1;render();return;
+  }
+  nextProblem();
+}
+function shake(id){const el=$(id).querySelector('.on');if(el){el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad')}}
+
+// ---- free workshop ----
+function freeShow(){
+  if(!F.rods.length){F.row=0;say('Posez des bâtons en les touchant dans la réserve, puis touchez une ligne de la réglette dorée.')}
+  else if(!F.row)say('Le nombre '+F.rods.join('')+' est posé. Touchez une ligne de la réglette dorée pour le multiplier.');
+  else{
+    const D=diag(F.rods.join(''),F.row),txt=D.map((d,j)=>{const s=d.parts.join('+')+(d.carryIn?'+'+d.carryIn:'');return d.parts.length+(d.carryIn?1:0)>1?s+'='+d.sum:String(d.sum)});
+    say(F.rods.join('')+' × '+F.row+' = '+(+F.rods.join('')*F.row)+'. Diagonales, de droite à gauche : '+txt.join(' · ')+'.');
+  }
+  render();
+}
+
+// ---- drawing ----
+function size(n){
+  const avail=Math.min($('stage').parentElement.clientWidth,window.innerWidth-24);
+  let byH;
+  if(window.innerWidth<700){
+    // phone: header above, pinned panel below, tray too while building
+    const top=$('stage').getBoundingClientRect().top+window.scrollY,bar=$('stage').closest('.play').querySelector('.right').offsetHeight;
+    const tray=$('tray').children.length?$('tray').offsetHeight+$('traylbl').offsetHeight+16:0;
+    byH=(window.innerHeight-top-bar-tray-8)/11.05;
+  }else byH=Math.max(38,(window.innerHeight-170)/11.1);
+  return Math.max(26,Math.floor(Math.min(64,avail/(n+1.4),byH)));
+}
+function render(){
+  const free=mode==='free',rods=free?F.rods:G.rods,n=rods.length,s=size(Math.max(n,free?4:G.a.length));
+  const stage=$('stage');stage.style.setProperty('--s',s+'px');
+  const row=free?F.row:G.row;
+  const D=free?(F.row&&n?diag(F.rods.join(''),F.row):null):(G.D&&G.phase!=='build'&&!(G.phase==='row'&&G.k===0)?G.D:null);
+  // which squares are lit: the selected row, diagonal bands, the current diagonal
+  const cur=!free&&G.phase==='diag'?G.j:-1,doneTo=!free&&(G.phase==='diag')?G.j:-1;
+  let h='<div class="rod idx"><div class="hd">×</div>';
+  for(let r=1;r<=9;r++)h+='<button class="sq'+(r===row?' sel':'')+'" data-r="'+r+'" aria-label="Ligne '+r+'">'+r+'</button>';
+  h+='</div>';
+  rods.forEach((d,i)=>{
+    h+='<div class="rod'+(i===newRod?' new':'')+'"><button class="hd" data-rm="'+i+'" aria-label="Bâton '+d+'">'+d+'</button>';
+    for(let r=1;r<=9;r++){
+      const [t,u]=cell(+d,r);let ct='',cu='';
+      if(r===row&&(free||D)){
+        const jt=n-i,ju=n-1-i; // diagonal index of the tens and units halves
+        ct=' b'+(jt%2);cu=' b'+(ju%2);
+        if(jt===cur)ct=' hl';if(ju===cur)cu=' hl';
+        if(doneTo>=0&&jt<doneTo)ct+=' dn';if(doneTo>=0&&ju<doneTo)cu+=' dn';
+      }
+      h+='<button class="sq'+(r===row?' sel':'')+'" data-r="'+r+'" aria-label="Ligne '+r+' : '+d*r+'"><span class="tn'+ct+'">'+t+'</span><span class="un'+cu+'">'+u+'</span></button>';
+    }
+    h+='</div>';
+  });
+  $('board').innerHTML=h;newRod=-1;
+  // result boxes, centred where each diagonal meets the bottom of the row
+  let rb='';
+  if(D)D.forEach((d,j)=>{
+    const x=s*(1+n-j),lead=j===D.length-1&&d.sum===0;
+    let cls='bx',txt='',carry='';
+    if(free){cls+=lead?' zero':' ok';txt=d.digit}
+    else if(j<G.j){cls+=lead?' zero':' ok';txt=d.digit}
+    else if(j===G.j)cls+=' on';
+    if((free||j<=G.j)&&d.carryIn)carry='<i>+'+d.carryIn+'</i>';
+    rb+='<div class="'+cls+'" style="left:'+x+'px">'+txt+carry+'</div>';
+  });
+  $('res').innerHTML=rb;
+  // tray
+  const canBuild=free||G.phase==='build';
+  $('traylbl').textContent=free?'Réserve de bâtons : touchez-en un pour le poser, touchez le haut d\'un bâton posé pour le retirer.':canBuild?'Réserve de bâtons':'';
+  $('tray').innerHTML=canBuild?[...Array(10)].map((_,d)=>'<button data-d="'+d+'" aria-label="Poser le bâton '+d+'"><b>'+d+'</b><small>'+[1,2,3].map(r=>cell(d,r).join('|')).join('\n')+'\n…</small></button>').join(''):'';
+  // problem and written work
+  if(free){$('prob').innerHTML=n?rods.join('')+(F.row?' × '+F.row:''):'Atelier';$('work').innerHTML=''}
+  else{
+    $('prob').innerHTML=G.a+' × '+G.b+' = <span class="q">'+(G.phase==='done'?+G.a*+G.b:'?')+'</span>';
+    $('work').innerHTML=workHTML();
+  }
+  // keypad and actions
+  const typing=!free&&(G.phase==='diag'||G.phase==='add');
+  $('keys').innerHTML=typing?[1,2,3,4,5,6,7,8,9,0].map(d=>'<button data-k="'+d+'">'+d+'</button>').join(''):'';
+  $('acts').innerHTML=free?'<button id="clear">Vider l\'atelier</button>'
+    :G.phase==='done'?'<button class="main" id="nextp">'+(G.i+1<SERIES?'Multiplication suivante':'Voir le résultat')+'</button>'
+    :typing?'<button id="hint">Aide</button>':'';
+  if($('nextp'))$('nextp').onclick=next;
+  if($('hint'))$('hint').onclick=()=>{const d=G.phase==='add'?G.A[G.aj]:G.D[G.j];G.err++;G.errHere=2;say('Indice : '+explain(d),'bad')};
+  if($('clear'))$('clear').onclick=()=>{F={rods:[],row:0};freeShow()};
+  $('stats').innerHTML=free?'':'<span>Multiplication <b>'+(G.i+1)+'</b>/'+SERIES+'</span><span>Sans erreur <b>'+G.clean+'</b></span>';
+  $('new').hidden=free;
+  // on a phone the panel height changes with the step: size the rods again once it's laid out
+  if(window.innerWidth<700&&!render.again){const s2=size(Math.max(n,free?4:G.a.length));if(Math.abs(s2-s)>1){render.again=true;render();render.again=false}}
+}
+// the written calculation: partial products and the final addition
+function workHTML(){
+  if(G.b.length<2||!G.partials.length)return'';
+  const p0=G.partials[0],p1=G.partials[1]!==undefined?G.partials[1]+'0':null;
+  const total=String(+G.a*+G.b),cols=Math.max(total.length,p0.length,p1?p1.length:0)+1;
+  const adding=G.phase==='add'||G.phase==='done',cj=G.phase==='add'?G.aj:-1;
+  const line=(str,tag,plus)=>{
+    let h='<div class="ln" style="--cols:'+(cols+1)+'">';
+    for(let c=0;c<cols;c++){
+      const j=cols-1-c,ch=c===0&&plus?'+':j<str.length?str[str.length-1-j]:'';
+      h+='<span class="'+(j===cj&&ch!==''&&!(c===0&&plus)?'col':'')+(plus&&j===0?' dim':'')+'">'+ch+'</span>';
+    }
+    return h+'<span class="tag">'+tag+'</span></div>';
+  };
+  let h=line(p0,'× '+mult(0));
+  if(p1)h+=line(p1,'× '+mult(1)+'0',true);
+  if(adding){
+    h+='<div class="ln sum" style="--cols:'+(cols+1)+'">';
+    for(let c=0;c<cols;c++){
+      const j=cols-1-c;
+      if(j>=G.A.length){h+='<span></span>';continue}
+      const d=G.A[j],st=G.phase==='done'||j<G.aj?' ok':j===G.aj?' on':'';
+      h+='<span class="slot'+st+'">'+(st===' ok'?d.digit:'')+(d.carryIn&&(G.phase==='done'||j<=G.aj)?'<i>+'+d.carryIn+'</i>':'')+'</span>';
+    }
+    h+='<span class="tag"></span></div>';
+  }
+  return h;
+}
+
+// ---- input ----
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.r)tapRow(+t.dataset.r);
+  else if(t.dataset.rm!==undefined)removeRod(+t.dataset.rm);
+  else if(t.dataset.d!==undefined)tapRod(+t.dataset.d);
+  else if(t.dataset.k!==undefined)key(+t.dataset.k);
+});
+document.addEventListener('keydown',e=>{
+  if($('end').open||e.target.tagName==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(/^[0-9]$/.test(e.key)){
+    if(mode==='free'||G.phase==='build')tapRod(+e.key);
+    else if(G.phase==='row'&&e.key!=='0')tapRow(+e.key);
+    else key(+e.key);
+  }else if(e.key==='Backspace'){
+    const R=mode==='free'?F.rods:G.phase==='build'?G.rods:null;
+    if(R&&R.length){e.preventDefault();removeRod(R.length-1)}
+  }else if(e.key==='Enter'&&G&&G.phase==='done'&&mode!=='free'){e.preventDefault();next()}
+});
+$('mode').onchange=()=>{mode=$('mode').value;try{localStorage.setItem(PREF,mode)}catch(e){}if(mode==='free')freeShow();else newSeries()};
+$('new').onclick=()=>{if(mode!=='free')newSeries()};
+$('again').onclick=()=>{$('end').close();newSeries()};$('eclose').onclick=()=>$('end').close();
+addEventListener('resize',()=>render());
+
+try{const p=localStorage.getItem(PREF);if(p!==null&&[...$('mode').options].some(o=>o.value===p)){mode=p;$('mode').value=p}}catch(e){}
+if(mode==='free'){G={lvl:0,i:0,clean:0,a:'1',b:'1',rods:[],phase:'build'};freeShow()}else newSeries();
+</script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>
