@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sudoku">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#145232">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a2619">
+<title>Sudoku</title>
+<meta name="claude:search" content="Sudoku jouable au doigt sur iPad, iPhone ou ordinateur : grilles générées à solution unique, quatre niveaux, notes, annulation, indices, erreurs signalées, chronomètre, records et sauvegarde de la partie. Tapis de feutre vert et grille crème.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--felt:light-dark(#1f7047,#123f2a);--felt2:light-dark(#145232,#0a2619);--ink:#f4f8f2;--card:#fffdf7;--red:#c41f2b;--blk:#18181a;--gold:#f2c14e;--line:rgba(255,255,255,.28);--blue:#1d4f91}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--felt2)}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse 120% 80% at 50% 20%,var(--felt),var(--felt2));color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left))}
+.wrap{max-width:1000px;margin:0 auto;padding-bottom:20px}
+button,a.btn,select{font:600 15px/1 Inter,system-ui,sans-serif;color:var(--ink);background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+select{appearance:none;padding-right:30px;background:rgba(0,0,0,.24) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23f4f8f2' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center}
+select option{color:#18181a}
+button:active,a.btn:active{background:rgba(0,0,0,.4)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,a.btn:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.main{background:var(--gold);color:var(--blk);border-color:var(--gold)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 0 10px}
+h1{font:700 30px/1.05 'Libre Baskerville',Georgia,serif;margin:0;letter-spacing:-.01em}
+.stats{display:flex;gap:16px;font-variant-numeric:tabular-nums;opacity:.9;margin-right:auto}
+.stats b{font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.play{display:flex;flex-wrap:wrap;gap:16px 24px;justify-content:center;align-items:flex-start}
+.board{--sz:min(100%,calc(100svh - 270px),620px);width:var(--sz);min-width:min(100%,300px);aspect-ratio:1;container-type:size;display:grid;grid-template-columns:repeat(9,1fr);background:var(--card);border:3px solid var(--blk);border-radius:10px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.35);touch-action:manipulation}
+.c{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;border-right:1px solid #cfc8b8;border-bottom:1px solid #cfc8b8;color:var(--blue);font:600 6.4cqmin/1 Inter,sans-serif;cursor:pointer;container-type:size}
+.c:nth-child(9n){border-right:0}
+.c:nth-child(9n+3),.c:nth-child(9n+6){border-right:2px solid var(--blk)}
+.c:nth-child(n+19):nth-child(-n+27),.c:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--blk)}
+.c:nth-child(n+73){border-bottom:0}
+.c.g{color:var(--blk);font-weight:700}
+.c.peer{background:#efe9da}
+.c.same{background:#f6dfa0}
+.c.sel{background:#f2c14e}
+.c.err{color:var(--red);background:#f8d4d6}
+.c.sel.err{background:#f3b3b7}
+.c.hint{animation:flash 1s}
+@keyframes flash{0%{background:#a8e6b4}100%{}}
+.c:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.nt{position:absolute;inset:4%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font:600 26cqmin/1 Inter,sans-serif;color:#6b6457}
+.nt i{font-style:normal;display:grid;place-items:center}
+.nt i.hl{color:var(--blk);background:#f6dfa0;border-radius:3px}
+.side{display:flex;flex-direction:column;gap:12px;width:min(100%,620px)}
+.pad{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}
+.pad button{min-height:56px;padding:0;flex-direction:column;gap:2px;background:var(--card);color:var(--blue);border:0;font:700 26px/1 Inter,sans-serif}
+.pad button small{font:600 11px/1 Inter,sans-serif;color:#6b6457}
+.pad button.done{visibility:hidden}
+.pad button:active{background:#f2c14e}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tools button{flex-direction:column;min-height:58px;padding:6px 4px;gap:4px;font-size:13px}
+.tools button span{font-size:20px;line-height:1}
+.tools button[aria-pressed=true]{background:var(--gold);color:var(--blk);border-color:var(--gold)}
+.opts{display:flex;align-items:center;gap:8px;font-size:14px;opacity:.9}
+.opts input{width:20px;height:20px;accent-color:var(--gold)}
+.msg{min-height:24px;font-weight:600;color:var(--gold);text-align:center}
+@media (min-width:900px) and (orientation:landscape){
+  .play{flex-wrap:nowrap}
+  .board{--sz:min(calc(100vw - 380px),calc(100svh - 110px),640px)}
+  .side{width:300px}
+  .pad{grid-template-columns:repeat(3,1fr)}
+  .pad button{min-height:70px;font-size:30px}
+}
+dialog{border:1px solid var(--line);border-radius:18px;background:#123f2a;color:var(--ink);padding:24px 26px;max-width:min(440px,90vw);text-align:center}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{font:700 28px/1.1 'Libre Baskerville',Georgia,serif;margin:0 0 10px;color:var(--gold)}
+dialog p{margin:0 0 18px}
+dialog .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+details.help{margin-top:16px;font-size:14px;opacity:.9;max-width:70ch}
+details.help summary{cursor:pointer;font-weight:600}
+details.help p{margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Sudoku</h1>
+  <div class="stats"><span>Temps <b id="tm">0:00</b></span></div>
+  <div class="ctl">
+    <select id="lvl" aria-label="Niveau">
+      <option value="0">Facile</option>
+      <option value="1">Moyen</option>
+      <option value="2">Difficile</option>
+      <option value="3">Expert</option>
+    </select>
+    <button id="new" class="main">Nouvelle grille</button>
+    <a class="btn" href="index.html">Menu</a>
+  </div>
+</header>
+<div class="play">
+  <div class="board" id="board" role="grid" aria-label="Grille de sudoku"></div>
+  <div class="side">
+    <div class="pad" id="pad" aria-label="Chiffres"></div>
+    <div class="tools">
+      <button id="undo" title="Annuler (Ctrl+Z)"><span aria-hidden="true">↶</span>Annuler</button>
+      <button id="erase" title="Effacer (Retour arrière)"><span aria-hidden="true">⌫</span>Effacer</button>
+      <button id="notes" aria-pressed="false" title="Notes (N)"><span aria-hidden="true">✎</span>Notes</button>
+      <button id="hint"><span aria-hidden="true">💡</span>Indice</button>
+    </div>
+    <label class="opts"><input type="checkbox" id="showerr" checked> Signaler les erreurs</label>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </div>
+</div>
+<details class="help">
+  <summary>Règles et astuces</summary>
+  <p>Remplissez la grille pour que chaque ligne, chaque colonne et chaque carré de 3 × 3 contienne une seule fois chaque chiffre de 1 à 9. Chaque grille a une seule solution. Les niveaux Facile et Moyen se résolvent en cherchant, case par case, le seul chiffre possible ; Difficile et surtout Expert demandent des raisonnements plus poussés.</p>
+  <p>Touchez une case, puis un chiffre. Le mode Notes permet d'écrire les chiffres possibles en petit ; ils s'effacent tout seuls quand on place le chiffre dans la même ligne, colonne ou carré. Le chiffre sous chaque touche indique combien il en reste à placer.</p>
+  <p>Au clavier : flèches pour se déplacer, chiffres pour écrire, N pour les notes, Retour arrière pour effacer, Ctrl+Z pour annuler.</p>
+</details>
+</div>
+<dialog id="win"><h2>Bravo !</h2><p id="wtxt"></p><div class="acts"><button class="main" id="again">Nouvelle grille</button><button id="wclose">Fermer</button></div></dialog>
+<script>
+const KEY='sudoku-v1',BEST='sudoku-best-v1',PREF='sudoku-pref-v1';
+const LVL=['Facile','Moyen','Difficile','Expert'],GIVENS=[38,32,27,0];
+const $=id=>document.getElementById(id);
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+// ---- grid helpers: cells 0..80, digits 1..9, bitmask bit d for digit d ----
+const ROW=i=>Math.floor(i/9),COL=i=>i%9,BOX=i=>Math.floor(ROW(i)/3)*3+Math.floor(COL(i)/3);
+const PEERS=[...Array(81)].map((_,i)=>{const s=new Set();for(let j=0;j<81;j++)if(j!==i&&(ROW(j)===ROW(i)||COL(j)===COL(i)||BOX(j)===BOX(i)))s.add(j);return[...s]});
+const UNITS=[];for(let k=0;k<9;k++){UNITS.push([...Array(9)].map((_,j)=>k*9+j));UNITS.push([...Array(9)].map((_,j)=>j*9+k));UNITS.push([...Array(9)].map((_,j)=>(Math.floor(k/3)*3+Math.floor(j/3))*9+(k%3)*3+j%3))}
+const ALL=0x3FE,bits=m=>{let n=0;while(m){m&=m-1;n++}return n};
+
+// count solutions up to limit (backtracking, fewest candidates first); fills g with a solution when found and fill is set
+function solve(g,limit,rand,fill){
+  const r=Array(9).fill(0),c=Array(9).fill(0),b=Array(9).fill(0);
+  for(let i=0;i<81;i++)if(g[i]){const m=1<<g[i];r[ROW(i)]|=m;c[COL(i)]|=m;b[BOX(i)]|=m}
+  let count=0;const work=g.slice();
+  (function rec(){
+    let best=-1,bm=0,bn=10;
+    for(let i=0;i<81;i++)if(!work[i]){const m=ALL&~(r[ROW(i)]|c[COL(i)]|b[BOX(i)]),n=bits(m);if(n<bn){bn=n;best=i;bm=m;if(n<=1)break}}
+    if(best<0){count++;if(fill&&count===1)for(let i=0;i<81;i++)g[i]=work[i];return}
+    if(!bn)return;
+    let ds=[];for(let d=1;d<=9;d++)if(bm&(1<<d))ds.push(d);
+    if(rand)shuffle(ds);
+    const R=ROW(best),C=COL(best),B=BOX(best);
+    for(const d of ds){
+      const m=1<<d;work[best]=d;r[R]|=m;c[C]|=m;b[B]|=m;
+      rec();
+      r[R]&=~m;c[C]&=~m;b[B]&=~m;work[best]=0;
+      if(count>=limit)return;
+    }
+  })();
+  return count;
+}
+// can the grid be solved with naked and hidden singles only? (the gentle levels must be)
+function singles(g){
+  g=g.slice();
+  for(;;){
+    let prog=false,empty=0;
+    const cand=i=>{let m=ALL;for(const p of PEERS[i])if(g[p])m&=~(1<<g[p]);return m};
+    for(let i=0;i<81;i++)if(!g[i]){empty++;const m=cand(i);if(!m)return false;if(bits(m)===1){g[i]=31-Math.clz32(m);prog=true}}
+    if(!empty)return true;
+    if(!prog)for(const u of UNITS)for(let d=1;d<=9;d++){
+      let at=-1,n=0;
+      for(const i of u){if(g[i]===d){n=-1;break}if(!g[i]&&cand(i)&(1<<d)){n++;at=i}}
+      if(n===1){g[at]=d;prog=true}
+    }
+    if(!prog)return false;
+  }
+}
+function generate(lvl){
+  const sol=Array(81).fill(0);solve(sol,1,true,true);
+  const puz=sol.slice();let givens=81;
+  for(const i of shuffle([...Array(41)].map((_,k)=>k))){
+    const j=80-i,keep=[puz[i],puz[j]];
+    if(GIVENS[lvl]&&givens-(i===j?1:2)<GIVENS[lvl])continue;
+    puz[i]=0;puz[j]=0;
+    if(solve(puz,2,false,false)!==1||(lvl<2&&!singles(puz))){puz[i]=keep[0];puz[j]=keep[1]}
+    else givens-=i===j?1:2;
+  }
+  return{puz,sol};
+}
+
+// ---- game state ----
+let S=null,hist=[],sel=-1,notesMode=false,showErr=true,timer=null;
+function newGame(){
+  const lvl=+$('lvl').value;
+  msg('Préparation de la grille…');
+  setTimeout(()=>{
+    let g=generate(lvl);
+    if(lvl===3)for(let k=0;k<40&&singles(g.puz);k++)g=generate(lvl); // expert: keep a grid that singles alone can't solve
+    S={lvl,given:g.puz,sol:g.sol,val:g.puz.slice(),notes:Array(81).fill(0),moves:0,time:0,won:false,hints:0,errs:0};
+    hist=[];sel=S.val.indexOf(0);msg('');save();render();
+  },20);
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.sol&&s.val)return s}catch(e){}return null}
+function msg(t){$('msg').textContent=t}
+function push(){hist.push(JSON.stringify([S.val,S.notes]));if(hist.length>300)hist.shift()}
+
+function place(d){
+  if(!S||S.won||sel<0||S.given[sel])return;
+  if(notesMode&&d){
+    if(S.val[sel])return;
+    push();S.notes[sel]^=1<<d;S.moves++;
+  }else{
+    if(S.val[sel]===d&&!d)return;
+    push();
+    S.val[sel]=S.val[sel]===d?0:d;S.moves++;
+    if(S.val[sel]){
+      S.notes[sel]=0;
+      for(const p of PEERS[sel])S.notes[p]&=~(1<<d);
+      if(S.val[sel]!==S.sol[sel])S.errs++;
+    }
+  }
+  save();render();check();
+}
+function erase(){
+  if(!S||S.won||sel<0||S.given[sel]||(!S.val[sel]&&!S.notes[sel]))return;
+  push();S.val[sel]=0;S.notes[sel]=0;S.moves++;save();render();
+}
+function undo(){
+  if(!hist.length||S.won)return;
+  [S.val,S.notes]=JSON.parse(hist.pop());S.moves++;save();render();
+}
+function hint(){
+  if(!S||S.won)return;
+  // the selected cell if it's empty or wrong, otherwise the empty cell with the fewest candidates
+  let i=sel>=0&&!S.given[sel]&&S.val[sel]!==S.sol[sel]?sel:-1;
+  if(i<0){
+    const wrong=S.val.findIndex((v,k)=>v&&v!==S.sol[k]);
+    if(wrong>=0)i=wrong;
+    else{let bn=10;for(let k=0;k<81;k++)if(!S.val[k]){let m=ALL;for(const p of PEERS[k])if(S.val[p])m&=~(1<<S.val[p]);const n=bits(m);if(n<bn){bn=n;i=k}}}
+  }
+  if(i<0)return;
+  push();sel=i;S.val[i]=S.sol[i];S.notes[i]=0;for(const p of PEERS[i])S.notes[p]&=~(1<<S.sol[i]);
+  S.hints++;S.moves++;save();render();
+  $('board').children[i].classList.add('hint');
+  msg('Indice : un '+S.sol[i]+' ici.');
+  check();
+}
+function check(){
+  if(S.val.every((v,i)=>v===S.sol[i])){
+    S.won=true;save();
+    let best={};try{best=JSON.parse(localStorage.getItem(BEST))||{}}catch(e){}
+    const rec=!S.hints&&(best[S.lvl]===undefined||S.time<best[S.lvl]);
+    if(rec){best[S.lvl]=S.time;try{localStorage.setItem(BEST,JSON.stringify(best))}catch(e){}}
+    $('wtxt').textContent='Grille de niveau '+LVL[S.lvl].toLowerCase()+' résolue en '+fmt(S.time)+(S.hints?' avec '+S.hints+' indice'+(S.hints>1?'s':''):'')+'.'+(rec?' Nouveau record !':best[S.lvl]!==undefined?' Record : '+fmt(best[S.lvl])+'.':'');
+    render();
+    setTimeout(()=>$('win').showModal(),400);
+  }
+}
+
+// ---- drawing ----
+function render(){
+  const b=$('board');
+  if(b.children.length!==81){
+    b.innerHTML='';
+    for(let i=0;i<81;i++){const e=document.createElement('button');e.className='c';e.setAttribute('role','gridcell');e.onclick=()=>{sel=i;render()};b.appendChild(e)}
+  }
+  const sv=sel>=0?S.val[sel]:0;
+  for(let i=0;i<81;i++){
+    const e=b.children[i],v=S.val[i],given=!!S.given[i];
+    const err=v&&showErr&&!given&&v!==S.sol[i];
+    let cls='c'+(given?' g':'')+(i===sel?' sel':sel>=0&&PEERS[sel].includes(i)?' peer':'')+(sv&&v===sv&&i!==sel?' same':'')+(err?' err':'');
+    e.className=cls;
+    if(v)e.textContent=v;
+    else if(S.notes[i]){let h='<span class="nt">';for(let d=1;d<=9;d++)h+='<i'+(sv===d&&S.notes[i]&(1<<d)?' class="hl"':'')+'>'+(S.notes[i]&(1<<d)?d:'')+'</i>';e.innerHTML=h+'</span>'}
+    else e.textContent='';
+    e.setAttribute('aria-label','Ligne '+(ROW(i)+1)+', colonne '+(COL(i)+1)+(v?', '+v+(given?' (donné)':''):', vide'));
+    e.tabIndex=i===(sel<0?0:sel)?0:-1;
+  }
+  const p=$('pad');
+  if(!p.children.length)for(let d=1;d<=9;d++){const e=document.createElement('button');e.onclick=()=>place(d);p.appendChild(e)}
+  for(let d=1;d<=9;d++){
+    const left=9-S.val.filter((v,i)=>v===d&&(v===S.sol[i]||!showErr)).length,e=p.children[d-1];
+    e.innerHTML=d+'<small>'+Math.max(0,left)+'</small>';e.classList.toggle('done',left<=0);e.setAttribute('aria-label','Chiffre '+d+', '+Math.max(0,left)+' à placer');
+  }
+  $('undo').disabled=!hist.length||S.won;
+  $('notes').setAttribute('aria-pressed',notesMode);
+  $('tm').textContent=fmt(S.time);
+}
+
+// ---- input ----
+document.addEventListener('keydown',e=>{
+  if(!S||$('win').open||e.target.tagName==='SELECT')return;
+  const k=e.key;
+  if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='z'){e.preventDefault();undo();return}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(/^[1-9]$/.test(k)){place(+k);return}
+  if(k==='Backspace'||k==='Delete'||k==='0'){e.preventDefault();erase();return}
+  if(k==='n'||k==='N'){notesMode=!notesMode;render();return}
+  const mv={ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[k];
+  if(mv){
+    e.preventDefault();
+    if(sel<0)sel=0;else{const r=ROW(sel),c=COL(sel);sel=k==='ArrowUp'?((r+8)%9)*9+c:k==='ArrowDown'?((r+1)%9)*9+c:k==='ArrowLeft'?r*9+(c+8)%9:r*9+(c+1)%9}
+    render();$('board').children[sel].focus();
+  }
+});
+$('undo').onclick=undo;$('erase').onclick=erase;$('hint').onclick=hint;
+$('notes').onclick=()=>{notesMode=!notesMode;render()};
+$('new').onclick=()=>{if(S&&!S.won&&S.moves&&!confirm('Abandonner la grille en cours ?'))return;newGame()};
+$('lvl').onchange=()=>{try{localStorage.setItem(PREF,JSON.stringify({lvl:+$('lvl').value,showErr}))}catch(e){}if(S&&!S.won&&S.moves&&!confirm('Commencer une nouvelle grille de niveau '+LVL[+$('lvl').value].toLowerCase()+' ?')){$('lvl').value=S.lvl;return}newGame()};
+$('showerr').onchange=e=>{showErr=e.target.checked;try{localStorage.setItem(PREF,JSON.stringify({lvl:+$('lvl').value,showErr}))}catch(x){}render()};
+$('again').onclick=()=>{$('win').close();newGame()};$('wclose').onclick=()=>$('win').close();
+setInterval(()=>{if(S&&!S.won&&!document.hidden&&!$('win').open){S.time++;$('tm').textContent=fmt(S.time);if(S.time%5===0)save()}},1000);
+addEventListener('pagehide',()=>{if(S)save()});
+
+try{const p=JSON.parse(localStorage.getItem(PREF));if(p){$('lvl').value=p.lvl;showErr=p.showErr!==false;$('showerr').checked=showErr}}catch(e){}
+S=load();
+if(S&&!S.won){$('lvl').value=S.lvl;sel=S.val.indexOf(0);render()}else newGame();
+</script>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>

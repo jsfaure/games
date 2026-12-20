@@ -59,6 +59,9 @@ a.game:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .mm{display:grid;grid-template-columns:repeat(5,22px);gap:2px;height:96px;align-content:end;margin:0 0 12px;padding:4px;background:var(--card);border-radius:6px;width:max-content}
 .mm i{font:700 12px/22px Inter,sans-serif;font-style:normal;text-align:center;color:#1d3a6b;border-radius:11px}
 .mm i.h{background:rgba(242,193,78,.75)}
+.sdk{display:grid;grid-template-columns:repeat(3,26px);height:96px;align-content:end;margin:0 0 12px}
+.sdk i{height:26px;display:grid;place-items:center;font:700 14px/1 Inter,sans-serif;font-style:normal;background:var(--card);color:#18181a;border:1px solid #cfc8b8}
+.sdk i.u{color:#1d4f91}.sdk i.s{background:var(--gold)}
 .mus{display:flex;flex-direction:column;justify-content:end;gap:5px;height:96px;margin:0 0 12px}
 .mus i{align-self:start;font:600 13px/1 Inter,sans-serif;font-style:normal;padding:8px 10px;border-radius:7px;background:var(--card);color:var(--blk)}
 .mus i b{display:inline-block;min-width:3em;border-bottom:2px solid var(--blk);margin-left:4px}
@@ -183,6 +186,12 @@ h2{font:700 26px/1.1 'Libre Baskerville',Georgia,serif;margin:0}
       <h2>Mots mêlés</h2>
       <p>Retrouvez les mots cachés dans la grille : thèmes de culture et de la vie quotidienne, trois niveaux.</p>
       <div class="st"></div>
+    </a>
+    <a class="game" href="sudoku.html">
+      <div class="sdk" aria-hidden="true"><i>5</i><i class="u">3</i><i></i><i class="u">6</i><i></i><i>9</i><i></i><i>8</i><i class="s"></i></div>
+      <h2>Sudoku</h2>
+      <p>Une grille de 9 × 9 à remplir de 1 à 9, sans doublon. Quatre niveaux, notes et indices.</p>
+      <div class="st" data-key="sudoku-v1"></div>
     </a>
   </nav>
 </div>
