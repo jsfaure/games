@@ -40,6 +40,11 @@ h1{font:800 52px/1.05 Rubik,sans-serif;margin:0 auto 0 0;color:var(--gold)}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 0 14px}
 .bar p{margin:0 auto 0 0;font-size:15px;opacity:.8}
 #new{background:var(--gold);color:#3a2a00;border-color:transparent}
+.goal{padding:0 0 12px}
+.goal .gl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;font-size:14px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.goal .gl span{opacity:.85}.goal b{opacity:1;color:var(--gold)}
+.gbar{height:8px;border-radius:4px;background:rgba(0,0,0,.3);overflow:hidden}
+.gbar i{display:block;height:100%;width:0;background:var(--gold);border-radius:4px;transition:width .2s}
 </style>
 <div class="wrap">
 <header>
@@ -48,6 +53,10 @@ h1{font:800 52px/1.05 Rubik,sans-serif;margin:0 auto 0 0;color:var(--gold)}
   <div class="box"><span>Record</span><b id="bs">0</b></div>
   <a class="btn" href="index.html">Menu</a>
 </header>
+<div class="goal" title="Pour former une tuile de 2048, il faut au moins 2048 points de tuiles sur la grille.">
+  <div class="gl"><span>Total des tuiles <b id="sum">0</b> / <b id="tgt">2048</b></span><span>Plus grande tuile <b id="mx">0</b></span></div>
+  <div class="gbar" role="progressbar" aria-label="Progression vers l'objectif" aria-valuemin="0" id="gbar"><i id="gfill"></i></div>
+</div>
 <div class="bar">
   <p>Glissez le doigt pour déplacer les tuiles.</p>
   <button id="undo">Annuler</button>
@@ -167,6 +176,11 @@ function draw(o={}){
   });
   dead.forEach(t=>{const e=els.get(t.id);if(e){pos(e,t);e.style.zIndex=1;setTimeout(()=>{e.remove();els.delete(t.id)},110)}});
   $('sc').textContent=S.score;$('bs').textContent=S.best;
+  // merges keep the total, so the tiles on the board must add up to at least the target
+  const sum=S.tiles.reduce((a,t)=>a+t.v,0),mx=S.tiles.reduce((a,t)=>Math.max(a,t.v),0),tgt=mx>=2048?mx*2:2048;
+  $('sum').textContent=sum;$('tgt').textContent=tgt;$('mx').textContent=mx;
+  $('gfill').style.width=Math.min(100,sum/tgt*100)+'%';
+  $('gbar').setAttribute('aria-valuemax',tgt);$('gbar').setAttribute('aria-valuenow',Math.min(sum,tgt));
   $('undo').disabled=!hist.length;
   overlay();
 }
