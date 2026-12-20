@@ -202,6 +202,10 @@ function status(){
     el.textContent=s&&s.moves&&!s.won?'Partie en cours · '+s.moves+' coups':'';
   });
 }
+// a new order of the games on every visit
+const nav=document.querySelector('.games'),tiles=[...nav.children];
+for(let i=tiles.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[tiles[i],tiles[j]]=[tiles[j],tiles[i]]}
+tiles.forEach(t=>nav.appendChild(t));
 status();
 addEventListener('pageshow',status);
 </script>
